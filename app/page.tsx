@@ -8,6 +8,11 @@ export default function Home() {
   const [reply, setReply] = useState("");
   const [modal, setmodal] = useState(false);
   const [profiles, setProfiles] = useState<any[]>([]);
+  // State for split analysis & proposal
+  const [analysis, setAnalysis] = useState("");
+  const [proposal, setProposal] = useState("");
+  // State for highlighted analysis HTML
+  const [analysisHtml, setAnalysisHtml] = useState("");
 
   useEffect(() => {
     fetch("/api/profile")
@@ -18,22 +23,28 @@ export default function Home() {
       .catch((err) => console.error("Failed to load profiles:", err));
   }, []);
 
+
+
+  // Separator must match server side constant
+  const SEPARATOR = "---PROPOSAL---";
+
   const handleSubmit = async (e: any) => {
     e.preventDefault();
     const formData = new FormData(e.target);
     const profile = formData.get("profile");
-    const proposal = formData.get("proposal");
+    const proposalInput = formData.get("proposal");
 
     try {
       setLoading(true);
       setReply("");
+      setAnalysis("");
+      setProposal("");
+      setAnalysisHtml("");
 
       const response = await fetch("/api", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ profile, proposal }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profile, proposal: proposalInput }),
       });
 
       const data = await response.json();
@@ -41,8 +52,24 @@ export default function Home() {
       console.log("API response:", data);
 
       if (response.ok) {
+        // Split the reply into analysis and proposal parts
+        const parts = data.reply.split(SEPARATOR);
+        setAnalysis(parts[0].trim());
+        setProposal(parts[1] ? parts[1].trim() : "");
+        const rawAnalysis = parts[0].trim();
+        const rawProposal = parts[1] ? parts[1].trim() : "";
+        // Highlight key sections in analysis
+        const highlighted = rawAnalysis
+          .replace(/Match Score/gi, '<strong style="color:#d9534f">Match Score</strong>')
+          .replace(/Skills match/gi, '<strong style="color:#d9534f">Skills match</strong>')
+          .replace(/Relevant project experience/gi, '<strong style="color:#d9534f">Relevant project experience</strong>')
+          .replace(/Budget\/rate fit/gi, '<strong style="color:#d9534f">Budget/rate fit</strong>')
+          .replace(/Client quality/gi, '<strong style="color:#d9534f">Client quality</strong>')
+          .replace(/Red flags/gi, '<strong style="color:#d9534f">Red flags</strong>');
+        setAnalysis(rawAnalysis);
+        setAnalysisHtml(highlighted);
+        setProposal(rawProposal);
         setmodal(true);
-        setReply(data.reply);
       } else {
         const errMsg =
           typeof data.error === "string"
@@ -67,10 +94,11 @@ export default function Home() {
             loading="eager"
             src="/SEGX-logo.png"
             alt="Proposal Analysis and Proposal Writing Agent"
-            width={600}
-            height={100}
+            width={500}
+            height={200}
+            className="w-[300px] h-auto"
           />
-          <div className="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
+          <div className="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-4 py-8">
             <h1 className="text-2xl md:text-3xl font-bold text-blue-900">
               Proposal Analysis & Writing Agent
             </h1>
@@ -146,13 +174,39 @@ export default function Home() {
               </button>
             </div>
 
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 overflow-auto max-h-[60vh] text-black">
-              <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
-                {reply}
-              </pre>
+            {/* Analysis Section */}
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 overflow-auto max-h-[40vh] text-black mb-4">
+              {analysisHtml ? (
+                <div className="whitespace-pre-wrap font-sans text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: analysisHtml }} />
+              ) : (
+                <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
+                  {(analysis || "(no analysis)")}
+                </pre>
+              )}
             </div>
+
+            {/* Proposal Copy Section */}
+            {proposal && (
+              <div className="relative">
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(proposal).then(() => {
+                      // optional toast/feedback can be added later
+                      alert('Proposal copied to clipboard');
+                    });
+                  }}
+                  className="absolute top-2 right-6 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-2 py-1 rounded"
+                >
+                  Copy
+                </button>
+                <pre className="whitespace-pre-wrap font-mono text-sm text-black bg-gray-100 border border-gray-300 rounded p-4 overflow-auto max-h-[40vh]">
+                  {proposal}
+                </pre>
+              </div>
+            )}
           </div>
         </div>
+
       )}
     </>
   );
