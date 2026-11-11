@@ -9,4 +9,6 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User'
+export type * from './models/ProfileDetails'
+export type * from './models/Portfolio'
 export type * from './commonInputTypes'
