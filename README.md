@@ -20,6 +20,13 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Gemini API
+
+Proposal analysis uses Google Gemini via the `@google/genai` SDK. Set these in `.env`:
+
+- `GEMINI_API_KEY` — your key from https://aistudio.google.com/apikey
+- `GEMINI_MODEL` — optional, defaults to `gemini-3.5-flash-lite`
+
 ## Prisma
 
 Set `DATABASE_URL` in `.env` to your PostgreSQL connection string. The Prisma schema is at `app/prisma/schema.prisma`.

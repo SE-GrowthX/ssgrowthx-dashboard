@@ -2,5 +2,6 @@ allowBuilds:
   '@prisma/engines': true
   esbuild: false
   prisma: true
+  protobufjs: set this to true or false
   sharp: false
   unrs-resolver: false

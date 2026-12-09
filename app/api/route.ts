@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProfileByIdOrName } from "@/app/services/profileService";
-import OpenAI from "openai";
+import { ApiError, GoogleGenAI } from "@google/genai";
 
 export const maxDuration = 60;
 
@@ -119,10 +119,10 @@ function splitReply(reply: string) {
 }
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  const apiKey = process.env.OPEN_ROUTER_API;
-  const model = process.env.MODEL;
+  const apiKey = process.env.GEMINI_API_KEY;
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
-  if (!apiKey || !model) {
+  if (!apiKey) {
     return NextResponse.json({ error: "Server configuration missing" }, { status: 500 });
   }
 
@@ -144,47 +144,44 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const profileDetails = (await getProfileByIdOrName(profile)) as ProfileDetails | null;
   const systemPrompt = buildSystemPrompt(buildProfileContext(profile, profileDetails));
 
+  const ai = new GoogleGenAI({ apiKey });
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 55_000);
   const MAX_RETRIES = 2;
-  let attempt = 0;
-  let response: any;
 
-  while (attempt < MAX_RETRIES) {
-    try {
-      response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+  let reply = "";
+  try {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const response = await ai.models.generateContent({
           model,
-          temperature: 0.7,
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: `Client Job Description:\n${proposal}` },
-          ],
-        }),
-        signal: controller.signal,
-      });
-      break; // success
-    } catch (e) {
-      attempt++;
-      if (attempt >= MAX_RETRIES) throw e;
-      await new Promise((r) => setTimeout(r, 1_000 * attempt));
+          contents: `Client Job Description:\n${proposal}`,
+          config: {
+            systemInstruction: systemPrompt,
+            temperature: 0.7,
+            abortSignal: controller.signal,
+          },
+        });
+        reply = response.text ?? "";
+        break; // success
+      } catch (e) {
+        // Retry only on network errors or transient upstream errors (429 / 5xx).
+        const retryable = !(e instanceof ApiError) || e.status === 429 || e.status >= 500;
+        if (controller.signal.aborted || !retryable || attempt >= MAX_RETRIES) throw e;
+        await new Promise((r) => setTimeout(r, 1_000 * attempt));
+      }
     }
+  } catch (e) {
+    if (controller.signal.aborted) {
+      return NextResponse.json({ error: "Model request timed out" }, { status: 504 });
+    }
+    const status = e instanceof ApiError ? e.status : 502;
+    const message = e instanceof Error ? e.message : "Upstream request failed";
+    return NextResponse.json({ error: message }, { status });
+  } finally {
+    clearTimeout(timeout);
   }
-  clearTimeout(timeout);
 
-  if (!response?.ok) {
-    const errData = await response?.json().catch(() => ({ error: "Upstream request failed" }));
-    const message = errData?.error?.message || errData?.error || "Upstream request failed";
-    return NextResponse.json({ error: message }, { status: response?.status ?? 502 });
-  }
-
-  const data = await response.json();
-  const reply = data?.choices?.[0]?.message?.content ?? "";
   if (!reply) {
     return NextResponse.json({ error: "Empty response from model" }, { status: 502 });
   }
