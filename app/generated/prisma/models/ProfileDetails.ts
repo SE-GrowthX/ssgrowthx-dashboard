@@ -249,6 +249,7 @@ export type ProfileDetailsWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"ProfileDetails"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProfileDetails"> | Date | string
   portfolios?: Prisma.PortfolioListRelationFilter
+  sentProposals?: Prisma.SentProposalListRelationFilter
 }
 
 export type ProfileDetailsOrderByWithRelationInput = {
@@ -262,6 +263,7 @@ export type ProfileDetailsOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   portfolios?: Prisma.PortfolioOrderByRelationAggregateInput
+  sentProposals?: Prisma.SentProposalOrderByRelationAggregateInput
 }
 
 export type ProfileDetailsWhereUniqueInput = Prisma.AtLeast<{
@@ -278,6 +280,7 @@ export type ProfileDetailsWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"ProfileDetails"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProfileDetails"> | Date | string
   portfolios?: Prisma.PortfolioListRelationFilter
+  sentProposals?: Prisma.SentProposalListRelationFilter
 }, "id" | "name">
 
 export type ProfileDetailsOrderByWithAggregationInput = {
@@ -323,6 +326,7 @@ export type ProfileDetailsCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   portfolios?: Prisma.PortfolioCreateNestedManyWithoutProfileInput
+  sentProposals?: Prisma.SentProposalCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileDetailsUncheckedCreateInput = {
@@ -336,6 +340,7 @@ export type ProfileDetailsUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   portfolios?: Prisma.PortfolioUncheckedCreateNestedManyWithoutProfileInput
+  sentProposals?: Prisma.SentProposalUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileDetailsUpdateInput = {
@@ -349,6 +354,7 @@ export type ProfileDetailsUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portfolios?: Prisma.PortfolioUpdateManyWithoutProfileNestedInput
+  sentProposals?: Prisma.SentProposalUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileDetailsUncheckedUpdateInput = {
@@ -362,6 +368,7 @@ export type ProfileDetailsUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portfolios?: Prisma.PortfolioUncheckedUpdateManyWithoutProfileNestedInput
+  sentProposals?: Prisma.SentProposalUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileDetailsCreateManyInput = {
@@ -449,6 +456,11 @@ export type ProfileDetailsScalarRelationFilter = {
   isNot?: Prisma.ProfileDetailsWhereInput
 }
 
+export type ProfileDetailsNullableScalarRelationFilter = {
+  is?: Prisma.ProfileDetailsWhereInput | null
+  isNot?: Prisma.ProfileDetailsWhereInput | null
+}
+
 export type FloatFieldUpdateOperationsInput = {
   set?: number
   increment?: number
@@ -475,6 +487,22 @@ export type ProfileDetailsUpdateOneRequiredWithoutPortfoliosNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileDetailsUpdateToOneWithWhereWithoutPortfoliosInput, Prisma.ProfileDetailsUpdateWithoutPortfoliosInput>, Prisma.ProfileDetailsUncheckedUpdateWithoutPortfoliosInput>
 }
 
+export type ProfileDetailsCreateNestedOneWithoutSentProposalsInput = {
+  create?: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutSentProposalsInput, Prisma.ProfileDetailsUncheckedCreateWithoutSentProposalsInput>
+  connectOrCreate?: Prisma.ProfileDetailsCreateOrConnectWithoutSentProposalsInput
+  connect?: Prisma.ProfileDetailsWhereUniqueInput
+}
+
+export type ProfileDetailsUpdateOneWithoutSentProposalsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutSentProposalsInput, Prisma.ProfileDetailsUncheckedCreateWithoutSentProposalsInput>
+  connectOrCreate?: Prisma.ProfileDetailsCreateOrConnectWithoutSentProposalsInput
+  upsert?: Prisma.ProfileDetailsUpsertWithoutSentProposalsInput
+  disconnect?: Prisma.ProfileDetailsWhereInput | boolean
+  delete?: Prisma.ProfileDetailsWhereInput | boolean
+  connect?: Prisma.ProfileDetailsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileDetailsUpdateToOneWithWhereWithoutSentProposalsInput, Prisma.ProfileDetailsUpdateWithoutSentProposalsInput>, Prisma.ProfileDetailsUncheckedUpdateWithoutSentProposalsInput>
+}
+
 export type ProfileDetailsCreateWithoutPortfoliosInput = {
   id?: string
   name: string
@@ -485,6 +513,7 @@ export type ProfileDetailsCreateWithoutPortfoliosInput = {
   portfolioUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  sentProposals?: Prisma.SentProposalCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileDetailsUncheckedCreateWithoutPortfoliosInput = {
@@ -497,6 +526,7 @@ export type ProfileDetailsUncheckedCreateWithoutPortfoliosInput = {
   portfolioUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  sentProposals?: Prisma.SentProposalUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileDetailsCreateOrConnectWithoutPortfoliosInput = {
@@ -525,6 +555,7 @@ export type ProfileDetailsUpdateWithoutPortfoliosInput = {
   portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentProposals?: Prisma.SentProposalUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileDetailsUncheckedUpdateWithoutPortfoliosInput = {
@@ -537,6 +568,75 @@ export type ProfileDetailsUncheckedUpdateWithoutPortfoliosInput = {
   portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sentProposals?: Prisma.SentProposalUncheckedUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileDetailsCreateWithoutSentProposalsInput = {
+  id?: string
+  name: string
+  title: string
+  description: string
+  hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  portfolios?: Prisma.PortfolioCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileDetailsUncheckedCreateWithoutSentProposalsInput = {
+  id?: string
+  name: string
+  title: string
+  description: string
+  hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  portfolios?: Prisma.PortfolioUncheckedCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileDetailsCreateOrConnectWithoutSentProposalsInput = {
+  where: Prisma.ProfileDetailsWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutSentProposalsInput, Prisma.ProfileDetailsUncheckedCreateWithoutSentProposalsInput>
+}
+
+export type ProfileDetailsUpsertWithoutSentProposalsInput = {
+  update: Prisma.XOR<Prisma.ProfileDetailsUpdateWithoutSentProposalsInput, Prisma.ProfileDetailsUncheckedUpdateWithoutSentProposalsInput>
+  create: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutSentProposalsInput, Prisma.ProfileDetailsUncheckedCreateWithoutSentProposalsInput>
+  where?: Prisma.ProfileDetailsWhereInput
+}
+
+export type ProfileDetailsUpdateToOneWithWhereWithoutSentProposalsInput = {
+  where?: Prisma.ProfileDetailsWhereInput
+  data: Prisma.XOR<Prisma.ProfileDetailsUpdateWithoutSentProposalsInput, Prisma.ProfileDetailsUncheckedUpdateWithoutSentProposalsInput>
+}
+
+export type ProfileDetailsUpdateWithoutSentProposalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  portfolios?: Prisma.PortfolioUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileDetailsUncheckedUpdateWithoutSentProposalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  portfolios?: Prisma.PortfolioUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 
@@ -546,10 +646,12 @@ export type ProfileDetailsUncheckedUpdateWithoutPortfoliosInput = {
 
 export type ProfileDetailsCountOutputType = {
   portfolios: number
+  sentProposals: number
 }
 
 export type ProfileDetailsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   portfolios?: boolean | ProfileDetailsCountOutputTypeCountPortfoliosArgs
+  sentProposals?: boolean | ProfileDetailsCountOutputTypeCountSentProposalsArgs
 }
 
 /**
@@ -569,6 +671,13 @@ export type ProfileDetailsCountOutputTypeCountPortfoliosArgs<ExtArgs extends run
   where?: Prisma.PortfolioWhereInput
 }
 
+/**
+ * ProfileDetailsCountOutputType without action
+ */
+export type ProfileDetailsCountOutputTypeCountSentProposalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SentProposalWhereInput
+}
+
 
 export type ProfileDetailsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -581,6 +690,7 @@ export type ProfileDetailsSelect<ExtArgs extends runtime.Types.Extensions.Intern
   createdAt?: boolean
   updatedAt?: boolean
   portfolios?: boolean | Prisma.ProfileDetails$portfoliosArgs<ExtArgs>
+  sentProposals?: boolean | Prisma.ProfileDetails$sentProposalsArgs<ExtArgs>
   _count?: boolean | Prisma.ProfileDetailsCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["profileDetails"]>
 
@@ -623,6 +733,7 @@ export type ProfileDetailsSelectScalar = {
 export type ProfileDetailsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "title" | "description" | "hourlyRate" | "githubUrl" | "portfolioUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["profileDetails"]>
 export type ProfileDetailsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   portfolios?: boolean | Prisma.ProfileDetails$portfoliosArgs<ExtArgs>
+  sentProposals?: boolean | Prisma.ProfileDetails$sentProposalsArgs<ExtArgs>
   _count?: boolean | Prisma.ProfileDetailsCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProfileDetailsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -632,6 +743,7 @@ export type $ProfileDetailsPayload<ExtArgs extends runtime.Types.Extensions.Inte
   name: "ProfileDetails"
   objects: {
     portfolios: Prisma.$PortfolioPayload<ExtArgs>[]
+    sentProposals: Prisma.$SentProposalPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1038,6 +1150,7 @@ readonly fields: ProfileDetailsFieldRefs;
 export interface Prisma__ProfileDetailsClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   portfolios<T extends Prisma.ProfileDetails$portfoliosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDetails$portfoliosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PortfolioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sentProposals<T extends Prisma.ProfileDetails$sentProposalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDetails$sentProposalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SentProposalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1490,6 +1603,30 @@ export type ProfileDetails$portfoliosArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.PortfolioScalarFieldEnum | Prisma.PortfolioScalarFieldEnum[]
+}
+
+/**
+ * ProfileDetails.sentProposals
+ */
+export type ProfileDetails$sentProposalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SentProposal
+   */
+  select?: Prisma.SentProposalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SentProposal
+   */
+  omit?: Prisma.SentProposalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SentProposalInclude<ExtArgs> | null
+  where?: Prisma.SentProposalWhereInput
+  orderBy?: Prisma.SentProposalOrderByWithRelationInput | Prisma.SentProposalOrderByWithRelationInput[]
+  cursor?: Prisma.SentProposalWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SentProposalScalarFieldEnum | Prisma.SentProposalScalarFieldEnum[]
 }
 
 /**

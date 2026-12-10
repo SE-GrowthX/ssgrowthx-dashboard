@@ -1,35 +1,28 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { JetBrains_Mono, Public_Sans } from "next/font/google";
+import AppShell from "./components/AppShell";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Public Sans: a workhorse sans drawn for government forms, which is the
+// world this tool borrows from. JetBrains Mono only for scores, money, days
+// and BID numbers.
+const sans = Public_Sans({ variable: "--font-sans", subsets: ["latin"] });
+const mono = JetBrains_Mono({
+  variable: "--font-mono",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["500", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Proposal Analysis Bot",
-  description: "Freelancer profile and proposal analysis dashboard",
+  title: "Proposal Analysis & Writing Agent",
+  description: "Analyze Upwork jobs, write proposals, and track sent bids.",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body suppressHydrationWarning className="min-h-full flex flex-col">
-        {children}
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+      <body suppressHydrationWarning>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

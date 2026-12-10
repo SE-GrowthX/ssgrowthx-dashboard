@@ -11,4 +11,6 @@
 export type * from './models/User'
 export type * from './models/ProfileDetails'
 export type * from './models/Portfolio'
+export type * from './models/SentProposal'
+export type * from './models/ProposalStatusChange'
 export type * from './commonInputTypes'
