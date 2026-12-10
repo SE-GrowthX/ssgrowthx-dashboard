@@ -54,6 +54,10 @@ export async function PUT(
       ...(body.hourlyRate !== undefined && {
         hourlyRate: body.hourlyRate,
       }),
+      ...(body.githubUrl !== undefined && { githubUrl: body.githubUrl }),
+      ...(body.portfolioUrl !== undefined && {
+        portfolioUrl: body.portfolioUrl,
+      }),
     });
 
     if (!updated) {

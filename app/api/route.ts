@@ -15,6 +15,8 @@ type ProfileDetails = {
   title: string;
   hourlyRate?: number | string;
   description: string;
+  githubUrl?: string | null;
+  portfolioUrl?: string | null;
   portfolios?: Portfolio[];
 };
 
@@ -31,6 +33,8 @@ function buildProfileContext(profileName: string, details: ProfileDetails | null
     `- Professional Title: ${details.title}`,
     `- Hourly Rate: $${details.hourlyRate ?? "Not provided"}/hr`,
     `- Description / Background: ${details.description}`,
+    `- GitHub: ${details.githubUrl || "Not provided"}`,
+    `- Portfolio Website: ${details.portfolioUrl || "Not provided"}`,
     "- Relevant Portfolios:",
     portfolios || "  None listed",
   ].join("\n");

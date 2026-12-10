@@ -40,6 +40,8 @@ export type ProfileDetailsMinAggregateOutputType = {
   title: string | null
   description: string | null
   hourlyRate: number | null
+  githubUrl: string | null
+  portfolioUrl: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +52,8 @@ export type ProfileDetailsMaxAggregateOutputType = {
   title: string | null
   description: string | null
   hourlyRate: number | null
+  githubUrl: string | null
+  portfolioUrl: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -60,6 +64,8 @@ export type ProfileDetailsCountAggregateOutputType = {
   title: number
   description: number
   hourlyRate: number
+  githubUrl: number
+  portfolioUrl: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -80,6 +86,8 @@ export type ProfileDetailsMinAggregateInputType = {
   title?: true
   description?: true
   hourlyRate?: true
+  githubUrl?: true
+  portfolioUrl?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -90,6 +98,8 @@ export type ProfileDetailsMaxAggregateInputType = {
   title?: true
   description?: true
   hourlyRate?: true
+  githubUrl?: true
+  portfolioUrl?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +110,8 @@ export type ProfileDetailsCountAggregateInputType = {
   title?: true
   description?: true
   hourlyRate?: true
+  githubUrl?: true
+  portfolioUrl?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -197,6 +209,8 @@ export type ProfileDetailsGroupByOutputType = {
   title: string
   description: string
   hourlyRate: number
+  githubUrl: string | null
+  portfolioUrl: string | null
   createdAt: Date
   updatedAt: Date
   _count: ProfileDetailsCountAggregateOutputType | null
@@ -230,6 +244,8 @@ export type ProfileDetailsWhereInput = {
   title?: Prisma.StringFilter<"ProfileDetails"> | string
   description?: Prisma.StringFilter<"ProfileDetails"> | string
   hourlyRate?: Prisma.FloatFilter<"ProfileDetails"> | number
+  githubUrl?: Prisma.StringNullableFilter<"ProfileDetails"> | string | null
+  portfolioUrl?: Prisma.StringNullableFilter<"ProfileDetails"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ProfileDetails"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProfileDetails"> | Date | string
   portfolios?: Prisma.PortfolioListRelationFilter
@@ -241,6 +257,8 @@ export type ProfileDetailsOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   hourlyRate?: Prisma.SortOrder
+  githubUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  portfolioUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   portfolios?: Prisma.PortfolioOrderByRelationAggregateInput
@@ -255,6 +273,8 @@ export type ProfileDetailsWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"ProfileDetails"> | string
   description?: Prisma.StringFilter<"ProfileDetails"> | string
   hourlyRate?: Prisma.FloatFilter<"ProfileDetails"> | number
+  githubUrl?: Prisma.StringNullableFilter<"ProfileDetails"> | string | null
+  portfolioUrl?: Prisma.StringNullableFilter<"ProfileDetails"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ProfileDetails"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProfileDetails"> | Date | string
   portfolios?: Prisma.PortfolioListRelationFilter
@@ -266,6 +286,8 @@ export type ProfileDetailsOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   hourlyRate?: Prisma.SortOrder
+  githubUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  portfolioUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProfileDetailsCountOrderByAggregateInput
@@ -284,6 +306,8 @@ export type ProfileDetailsScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"ProfileDetails"> | string
   description?: Prisma.StringWithAggregatesFilter<"ProfileDetails"> | string
   hourlyRate?: Prisma.FloatWithAggregatesFilter<"ProfileDetails"> | number
+  githubUrl?: Prisma.StringNullableWithAggregatesFilter<"ProfileDetails"> | string | null
+  portfolioUrl?: Prisma.StringNullableWithAggregatesFilter<"ProfileDetails"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProfileDetails"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ProfileDetails"> | Date | string
 }
@@ -294,6 +318,8 @@ export type ProfileDetailsCreateInput = {
   title: string
   description: string
   hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   portfolios?: Prisma.PortfolioCreateNestedManyWithoutProfileInput
@@ -305,6 +331,8 @@ export type ProfileDetailsUncheckedCreateInput = {
   title: string
   description: string
   hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   portfolios?: Prisma.PortfolioUncheckedCreateNestedManyWithoutProfileInput
@@ -316,6 +344,8 @@ export type ProfileDetailsUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portfolios?: Prisma.PortfolioUpdateManyWithoutProfileNestedInput
@@ -327,6 +357,8 @@ export type ProfileDetailsUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portfolios?: Prisma.PortfolioUncheckedUpdateManyWithoutProfileNestedInput
@@ -338,6 +370,8 @@ export type ProfileDetailsCreateManyInput = {
   title: string
   description: string
   hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -348,6 +382,8 @@ export type ProfileDetailsUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -358,6 +394,8 @@ export type ProfileDetailsUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -368,6 +406,8 @@ export type ProfileDetailsCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   hourlyRate?: Prisma.SortOrder
+  githubUrl?: Prisma.SortOrder
+  portfolioUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -382,6 +422,8 @@ export type ProfileDetailsMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   hourlyRate?: Prisma.SortOrder
+  githubUrl?: Prisma.SortOrder
+  portfolioUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -392,6 +434,8 @@ export type ProfileDetailsMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   hourlyRate?: Prisma.SortOrder
+  githubUrl?: Prisma.SortOrder
+  portfolioUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -411,6 +455,10 @@ export type FloatFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type ProfileDetailsCreateNestedOneWithoutPortfoliosInput = {
@@ -433,6 +481,8 @@ export type ProfileDetailsCreateWithoutPortfoliosInput = {
   title: string
   description: string
   hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -443,6 +493,8 @@ export type ProfileDetailsUncheckedCreateWithoutPortfoliosInput = {
   title: string
   description: string
   hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -469,6 +521,8 @@ export type ProfileDetailsUpdateWithoutPortfoliosInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -479,6 +533,8 @@ export type ProfileDetailsUncheckedUpdateWithoutPortfoliosInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -520,6 +576,8 @@ export type ProfileDetailsSelect<ExtArgs extends runtime.Types.Extensions.Intern
   title?: boolean
   description?: boolean
   hourlyRate?: boolean
+  githubUrl?: boolean
+  portfolioUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   portfolios?: boolean | Prisma.ProfileDetails$portfoliosArgs<ExtArgs>
@@ -532,6 +590,8 @@ export type ProfileDetailsSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   title?: boolean
   description?: boolean
   hourlyRate?: boolean
+  githubUrl?: boolean
+  portfolioUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["profileDetails"]>
@@ -542,6 +602,8 @@ export type ProfileDetailsSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   title?: boolean
   description?: boolean
   hourlyRate?: boolean
+  githubUrl?: boolean
+  portfolioUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["profileDetails"]>
@@ -552,11 +614,13 @@ export type ProfileDetailsSelectScalar = {
   title?: boolean
   description?: boolean
   hourlyRate?: boolean
+  githubUrl?: boolean
+  portfolioUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProfileDetailsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "title" | "description" | "hourlyRate" | "createdAt" | "updatedAt", ExtArgs["result"]["profileDetails"]>
+export type ProfileDetailsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "title" | "description" | "hourlyRate" | "githubUrl" | "portfolioUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["profileDetails"]>
 export type ProfileDetailsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   portfolios?: boolean | Prisma.ProfileDetails$portfoliosArgs<ExtArgs>
   _count?: boolean | Prisma.ProfileDetailsCountOutputTypeDefaultArgs<ExtArgs>
@@ -575,6 +639,8 @@ export type $ProfileDetailsPayload<ExtArgs extends runtime.Types.Extensions.Inte
     title: string
     description: string
     hourlyRate: number
+    githubUrl: string | null
+    portfolioUrl: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["profileDetails"]>
@@ -1006,6 +1072,8 @@ export interface ProfileDetailsFieldRefs {
   readonly title: Prisma.FieldRef<"ProfileDetails", 'String'>
   readonly description: Prisma.FieldRef<"ProfileDetails", 'String'>
   readonly hourlyRate: Prisma.FieldRef<"ProfileDetails", 'Float'>
+  readonly githubUrl: Prisma.FieldRef<"ProfileDetails", 'String'>
+  readonly portfolioUrl: Prisma.FieldRef<"ProfileDetails", 'String'>
   readonly createdAt: Prisma.FieldRef<"ProfileDetails", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ProfileDetails", 'DateTime'>
 }

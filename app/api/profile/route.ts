@@ -42,7 +42,16 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, title, Title, description, hourlyRate, portfolios } = body;
+    const {
+      name,
+      title,
+      Title,
+      description,
+      hourlyRate,
+      githubUrl,
+      portfolioUrl,
+      portfolios,
+    } = body;
 
     const actualTitle = title || Title;
 
@@ -61,6 +70,8 @@ export async function POST(req: NextRequest) {
       title: actualTitle,
       description,
       hourlyRate,
+      githubUrl,
+      portfolioUrl,
       portfolios,
     });
 
@@ -85,7 +96,16 @@ export async function POST(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   try {
     const body = await req.json();
-    const { id, name, title, Title, description, hourlyRate } = body;
+    const {
+      id,
+      name,
+      title,
+      Title,
+      description,
+      hourlyRate,
+      githubUrl,
+      portfolioUrl,
+    } = body;
     const identifier = id || name;
 
     if (!identifier) {
@@ -102,6 +122,8 @@ export async function PUT(req: NextRequest) {
       ...(actualTitle !== undefined && { title: actualTitle }),
       ...(description !== undefined && { description }),
       ...(hourlyRate !== undefined && { hourlyRate }),
+      ...(githubUrl !== undefined && { githubUrl }),
+      ...(portfolioUrl !== undefined && { portfolioUrl }),
     });
 
     if (!updated) {

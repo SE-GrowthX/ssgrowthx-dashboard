@@ -22,6 +22,8 @@ model ProfileDetails {
   title       String
   description String
   hourlyRate  Float
+  githubUrl    String?
+  portfolioUrl String?
   portfolios  Portfolio[]
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt

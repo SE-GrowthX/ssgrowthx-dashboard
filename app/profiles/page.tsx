@@ -16,6 +16,8 @@ interface Profile {
   title: string;
   description: string;
   hourlyRate: number;
+  githubUrl?: string | null;
+  portfolioUrl?: string | null;
   portfolios?: PortfolioItem[];
 }
 
@@ -32,9 +34,11 @@ export default function ProfilesPage() {
     title: "",
     description: "",
     hourlyRate: "",
+    githubUrl: "",
+    portfolioUrl: "",
     portfolioTitle: "",
     portfolioDescription: "",
-    portfolioUrl: "",
+    portfolioProjectUrl: "",
   });
 
   const fetchProfiles = async () => {
@@ -74,14 +78,19 @@ export default function ProfilesPage() {
         title: formData.title.trim(),
         description: formData.description.trim(),
         hourlyRate: parseFloat(formData.hourlyRate),
+        githubUrl: formData.githubUrl.trim() || null,
+        portfolioUrl: formData.portfolioUrl.trim() || null,
       };
 
-      if (formData.portfolioTitle.trim() && formData.portfolioUrl.trim()) {
+      if (
+        formData.portfolioTitle.trim() &&
+        formData.portfolioProjectUrl.trim()
+      ) {
         payload.portfolios = [
           {
             title: formData.portfolioTitle.trim(),
             description: formData.portfolioDescription.trim(),
-            url: formData.portfolioUrl.trim(),
+            url: formData.portfolioProjectUrl.trim(),
           },
         ];
       }
@@ -106,9 +115,11 @@ export default function ProfilesPage() {
         title: "",
         description: "",
         hourlyRate: "",
+        githubUrl: "",
+        portfolioUrl: "",
         portfolioTitle: "",
         portfolioDescription: "",
-        portfolioUrl: "",
+        portfolioProjectUrl: "",
       });
     } catch (err: any) {
       setError(err.message || "Failed to create profile");
@@ -337,6 +348,37 @@ export default function ProfilesPage() {
                 ></textarea>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                    GitHub URL
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="url"
+                    name="githubUrl"
+                    placeholder="e.g. https://github.com/username"
+                    value={formData.githubUrl}
+                    onChange={handleInputChange}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                    Portfolio URL
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="url"
+                    name="portfolioUrl"
+                    placeholder="e.g. https://yourportfolio.com"
+                    value={formData.portfolioUrl}
+                    onChange={handleInputChange}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                  />
+                </div>
+              </div>
+
               {/* Optional initial portfolio item */}
               <div className="pt-3 border-t border-gray-100">
                 <p className="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2">
@@ -362,9 +404,9 @@ export default function ProfilesPage() {
                   />
                   <input
                     type="url"
-                    name="portfolioUrl"
+                    name="portfolioProjectUrl"
                     placeholder="Project URL (e.g. https://github.com/...)"
-                    value={formData.portfolioUrl}
+                    value={formData.portfolioProjectUrl}
                     onChange={handleInputChange}
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
                   />

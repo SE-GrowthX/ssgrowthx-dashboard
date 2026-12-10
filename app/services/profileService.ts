@@ -5,6 +5,8 @@ export interface CreateProfileInput {
   title: string;
   description: string;
   hourlyRate: number | string;
+  githubUrl?: string | null;
+  portfolioUrl?: string | null;
   portfolios?:
     | Array<{
         title: string;
@@ -23,6 +25,22 @@ export interface UpdateProfileInput {
   title?: string;
   description?: string;
   hourlyRate?: number | string;
+  githubUrl?: string | null;
+  portfolioUrl?: string | null;
+}
+
+// Empty values become null; bare domains get https:// prepended.
+function normalizeUrl(value: string | null | undefined): string | null {
+  if (value === undefined || value === null) return null;
+  const trimmed = String(value).trim();
+  if (!trimmed) return null;
+  try {
+    return new URL(
+      /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`,
+    ).toString();
+  } catch {
+    throw new Error(`Invalid URL: ${trimmed}`);
+  }
 }
 
 export function formatProfileResponse(profile: any, singlePortfolio = false) {
@@ -50,6 +68,8 @@ export function formatProfileResponse(profile: any, singlePortfolio = false) {
     Title: profile.title,
     description: profile.description,
     hourlyRate: profile.hourlyRate,
+    githubUrl: profile.githubUrl ?? null,
+    portfolioUrl: profile.portfolioUrl ?? null,
     portfolios: singlePortfolio ? singlePort : formattedPortfolios,
     portfolio: singlePort,
     createdAt: profile.createdAt,
@@ -103,6 +123,8 @@ export async function createProfile(data: CreateProfileInput) {
       title: data.title,
       description: data.description,
       hourlyRate: hourlyRateNumber,
+      githubUrl: normalizeUrl(data.githubUrl),
+      portfolioUrl: normalizeUrl(data.portfolioUrl),
       ...(portfolioCreateList.length > 0 && {
         portfolios: {
           create: portfolioCreateList,
@@ -165,6 +187,12 @@ export async function updateProfile(
       throw new Error("hourlyRate must be a valid number");
     }
     updateData.hourlyRate = rate;
+  }
+  if (data.githubUrl !== undefined) {
+    updateData.githubUrl = normalizeUrl(data.githubUrl);
+  }
+  if (data.portfolioUrl !== undefined) {
+    updateData.portfolioUrl = normalizeUrl(data.portfolioUrl);
   }
 
   return await prisma.profileDetails.update({

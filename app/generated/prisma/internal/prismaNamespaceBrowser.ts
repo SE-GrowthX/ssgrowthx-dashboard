@@ -90,6 +90,8 @@ export const ProfileDetailsScalarFieldEnum = {
   title: 'title',
   description: 'description',
   hourlyRate: 'hourlyRate',
+  githubUrl: 'githubUrl',
+  portfolioUrl: 'portfolioUrl',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -124,4 +126,12 @@ export const QueryMode = {
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
