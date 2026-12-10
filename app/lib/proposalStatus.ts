@@ -13,43 +13,51 @@ export const PROPOSAL_STATUSES = [...PIPELINE_STEPS, ...OUTCOMES] as const;
 export type ProposalStatus = (typeof PROPOSAL_STATUSES)[number];
 export type ProposalType = "PROJECT" | "MILESTONE";
 
+// Tailwind classes use the Tender Register tokens (tailwind.config.ts).
 export const STATUS_META: Record<
   ProposalStatus,
-  { label: string; badge: string; description: string }
+  { label: string; badge: string; dot: string; description: string }
 > = {
   SENT: {
     label: "Sent",
-    badge: "bg-gray-100 text-gray-800 border-gray-300",
+    badge: "bg-rule-soft text-ink",
+    dot: "bg-ink-3",
     description: "Proposal submitted to the client.",
   },
   VIEWED: {
     label: "Viewed",
-    badge: "bg-sky-50 text-sky-800 border-sky-200",
+    badge: "bg-viewed-tint text-viewed",
+    dot: "bg-viewed",
     description: "Client opened the proposal.",
   },
   REPLIED: {
     label: "Replied",
-    badge: "bg-indigo-50 text-indigo-800 border-indigo-200",
+    badge: "bg-stamp-tint text-stamp",
+    dot: "bg-stamp",
     description: "Client sent a message.",
   },
   INTERVIEW: {
     label: "Interview",
-    badge: "bg-amber-50 text-amber-800 border-amber-200",
+    badge: "bg-interview-tint text-interview",
+    dot: "bg-interview",
     description: "Call or interview scheduled or done.",
   },
   HIRED: {
     label: "Hired",
-    badge: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    badge: "bg-form-tint text-form",
+    dot: "bg-form",
     description: "Contract started.",
   },
   NOT_HIRED: {
     label: "Not hired",
-    badge: "bg-red-50 text-red-800 border-red-200",
+    badge: "bg-oxide-tint text-oxide",
+    dot: "bg-oxide",
     description: "Client hired someone else or declined.",
   },
   CLOSED: {
     label: "Closed",
-    badge: "bg-zinc-100 text-zinc-600 border-zinc-300",
+    badge: "bg-paper text-ink-3 ring-1 ring-inset ring-rule",
+    dot: "bg-rule-strong",
     description: "Job closed or withdrawn with no outcome.",
   },
 };

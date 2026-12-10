@@ -2,18 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { PageBar, PROPOSALS_CHANGED } from "@/app/components/AppShell";
 import {
+  buildSchedules,
   CopyButton,
+  ErrorNote,
   formatDateTime,
-  JobQuestionsNote,
-  MilestonePlanSection,
-  ScreeningSection,
+  formatRef,
+  Schedules,
   StatusBadge,
   useOrigin,
   useRememberedName,
+  VerdictPanel,
 } from "@/app/components/proposalParts";
+import { IconArrowLeft, IconCheck, IconExternal } from "@/app/components/icons";
 import type { MilestonePlan } from "@/app/lib/milestonePlan";
-import type { ScreeningAnswer } from "@/app/lib/proposalOutput";
+import type { Criterion, JobFact, ScreeningAnswer } from "@/app/lib/proposalOutput";
 import {
   MAX_NAME_LENGTH,
   OUTCOMES,
@@ -34,12 +38,14 @@ type HistoryEntry = {
 
 type SentProposal = {
   id: string;
+  refNumber: number;
   profileName: string;
   jobTitle: string;
   jobUrl: string | null;
   jobText: string;
   analysis: string;
   matchScore: number | null;
+  verdict: { criteria?: Criterion[]; redFlags?: string[]; facts?: JobFact[] } | null;
   proposalType: ProposalType;
   coverLetter: string;
   milestonePlan: MilestonePlan | null;
@@ -52,21 +58,15 @@ type SentProposal = {
   history: HistoryEntry[];
 };
 
-function StatusControls({
-  proposal,
-  onUpdated,
-}: {
-  proposal: SentProposal;
-  onUpdated: (p: SentProposal) => void;
-}) {
+function StatusControls({ proposal, onUpdated }: { proposal: SentProposal; onUpdated: (p: SentProposal) => void }) {
   const [target, setTarget] = useState<ProposalStatus | null>(null);
   const [note, setNote] = useState("");
   const [name, setName] = useRememberedName();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const currentStep = PIPELINE_STEPS.indexOf(proposal.status as (typeof PIPELINE_STEPS)[number]);
-  const isOutcome = currentStep === -1;
+  const stepIndex = PIPELINE_STEPS.indexOf(proposal.status as (typeof PIPELINE_STEPS)[number]);
+  const inOutcome = stepIndex === -1;
 
   const submit = async () => {
     if (!target) return;
@@ -79,123 +79,145 @@ function StatusControls({
         body: JSON.stringify({ status: target, changedBy: name, note }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to update status");
+      if (!res.ok) throw new Error(data.error || "Could not update the status.");
       onUpdated(data);
       setTarget(null);
       setNote("");
+      window.dispatchEvent(new Event(PROPOSALS_CHANGED));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to update status");
+      setError(e instanceof Error ? e.message : "Could not update the status.");
     } finally {
       setSaving(false);
     }
   };
 
-  const chip = (s: ProposalStatus, done: boolean) => {
-    const current = proposal.status === s;
-    const selected = target === s;
-    return (
-      <button
-        key={s}
-        type="button"
-        disabled={current || saving}
-        onClick={() => setTarget(selected ? null : s)}
-        aria-pressed={selected}
-        title={STATUS_META[s].description}
-        className={`text-sm font-semibold px-3 py-1.5 rounded-lg border transition-colors ${
-          current
-            ? "bg-blue-600 border-blue-600 text-white cursor-default"
-            : selected
-              ? "bg-blue-50 border-blue-600 text-blue-800 ring-2 ring-blue-200 cursor-pointer"
-              : done
-                ? "bg-blue-50 border-blue-200 text-blue-800 hover:border-blue-500 cursor-pointer"
-                : "bg-white border-gray-300 text-gray-700 hover:border-blue-500 cursor-pointer"
-        }`}
-      >
-        {STATUS_META[s].label}
-      </button>
-    );
-  };
+  const pick = (s: ProposalStatus) => setTarget((t) => (t === s ? null : s));
 
   return (
-    <section className="bg-white border border-gray-200 rounded-xl p-5 mb-6" aria-labelledby="status-h">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h2 id="status-h" className="text-base font-bold text-gray-900">
+    <section className="panel p-5" aria-labelledby="status-h">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 id="status-h" className="text-base font-bold text-ink">
           Status
         </h2>
-        <span className="text-xs text-gray-500">
-          Last changed {formatDateTime(proposal.statusChangedAt)}
-        </span>
+        <span className="text-xs text-ink-3">changed {formatDateTime(proposal.statusChangedAt)}</span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-        {PIPELINE_STEPS.map((s, i) => (
-          <span key={s} className="flex items-center gap-2">
-            {chip(s, isOutcome || i < currentStep)}
-            {i < PIPELINE_STEPS.length - 1 && <span className="text-gray-300" aria-hidden>→</span>}
-          </span>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center gap-2 mb-1">
-        <span className="text-xs font-bold uppercase tracking-wider text-gray-500 mr-1">Outcome</span>
-        {OUTCOMES.map((s) => chip(s, false))}
+      <ol className="flex flex-col">
+        {PIPELINE_STEPS.map((s, i) => {
+          const current = proposal.status === s;
+          const done = inOutcome || i < stepIndex;
+          const selected = target === s;
+          return (
+            <li key={s} className="relative flex gap-3 pb-1">
+              {i < PIPELINE_STEPS.length - 1 && (
+                <span
+                  className={`absolute left-[11px] top-7 h-[calc(100%-20px)] w-0.5 ${done ? "bg-form" : "bg-rule"}`}
+                  aria-hidden="true"
+                />
+              )}
+              <button
+                type="button"
+                disabled={current || saving}
+                onClick={() => pick(s)}
+                aria-pressed={selected}
+                aria-current={current ? "step" : undefined}
+                className={`group flex flex-1 items-center gap-3 rounded-md py-1.5 pr-2 text-left transition-colors ${
+                  current ? "cursor-default" : "hover:bg-paper"
+                } ${selected ? "bg-form-tint" : ""}`}
+              >
+                <span
+                  className={`relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
+                    current
+                      ? "border-form bg-form text-white"
+                      : done
+                        ? "border-form bg-sheet text-form"
+                        : selected
+                          ? "border-form bg-sheet"
+                          : "border-rule-strong bg-sheet"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {(current || done) && <IconCheck size={13} strokeWidth={3} />}
+                </span>
+                <span className="flex-1">
+                  <span className={`block text-sm font-bold ${current ? "text-form" : "text-ink"}`}>
+                    {STATUS_META[s].label}
+                  </span>
+                  <span className="block text-xs text-ink-3">{STATUS_META[s].description}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="mt-4 border-t border-rule-soft pt-4">
+        <div className="mb-2 text-xs font-semibold text-ink-3">Outcome</div>
+        <div className="flex flex-wrap gap-2">
+          {OUTCOMES.map((s) => {
+            const current = proposal.status === s;
+            const selected = target === s;
+            return (
+              <button
+                key={s}
+                type="button"
+                disabled={current || saving}
+                onClick={() => pick(s)}
+                aria-pressed={selected}
+                title={STATUS_META[s].description}
+                className={`rounded-md border px-3 py-1.5 text-sm font-semibold transition-colors ${
+                  current
+                    ? `${STATUS_META[s].badge} cursor-default border-transparent`
+                    : selected
+                      ? "border-form bg-form-tint text-form"
+                      : "border-rule-strong bg-sheet text-ink hover:border-ink-3"
+                }`}
+              >
+                {STATUS_META[s].label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {target && (
         <form
-          className="mt-4 pt-4 border-t border-gray-100 grid gap-3"
+          className="mt-4 flex animate-sheet-in flex-col gap-3 rounded-md bg-paper p-4"
           onSubmit={(e) => {
             e.preventDefault();
             if (name.trim()) submit();
           }}
         >
-          <p className="text-sm text-gray-800">
-            Change <StatusBadge status={proposal.status} /> to <StatusBadge status={target} />
+          <p className="flex flex-wrap items-center gap-2 text-sm text-ink">
+            Move from <StatusBadge status={proposal.status} /> to <StatusBadge status={target} />
           </p>
-          <div className="grid sm:grid-cols-[200px_1fr] gap-3">
-            <label className="block">
-              <span className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                Your name *
-              </span>
-              <input
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-black"
-                value={name}
-                required
-                maxLength={MAX_NAME_LENGTH}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-            <label className="block">
-              <span className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                Note (optional)
-              </span>
-              <input
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-black"
-                value={note}
-                maxLength={1000}
-                placeholder="e.g. Client asked for a call on Friday"
-                onChange={(e) => setNote(e.target.value)}
-              />
-            </label>
-          </div>
-          {error && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">
-              {error}
-            </div>
-          )}
-          <div className="flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={() => setTarget(null)}
-              className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
-            >
+          <label>
+            <span className="field-label">Your name</span>
+            <input
+              className="field"
+              value={name}
+              required
+              maxLength={MAX_NAME_LENGTH}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <label>
+            <span className="field-label">Note (optional)</span>
+            <input
+              className="field"
+              value={note}
+              maxLength={1000}
+              placeholder="e.g. Client asked for a call on Friday"
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </label>
+          {error && <ErrorNote>{error}</ErrorNote>}
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setTarget(null)} className="btn-secondary">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={saving || !name.trim()}
-              className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2 rounded-lg cursor-pointer"
-            >
-              {saving ? "Saving..." : "Update status"}
+            <button type="submit" disabled={saving || !name.trim()} className="btn-primary">
+              {saving ? "Saving…" : "Update status"}
             </button>
           </div>
         </form>
@@ -206,31 +228,30 @@ function StatusControls({
 
 function History({ entries }: { entries: HistoryEntry[] }) {
   return (
-    <section className="bg-white border border-gray-200 rounded-xl p-5 mb-6" aria-labelledby="history-h">
-      <h2 id="history-h" className="text-base font-bold text-gray-900 mb-3">
+    <section className="panel p-5" aria-labelledby="history-h">
+      <h2 id="history-h" className="mb-4 text-base font-bold text-ink">
         History
       </h2>
-      <ol className="space-y-3">
+      <ol className="flex flex-col gap-4">
         {entries.map((h) => (
-          <li key={h.id} className="flex gap-3 text-sm">
-            <span className="mt-1.5 w-2 h-2 rounded-full bg-blue-500 shrink-0" aria-hidden />
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                {h.fromStatus ? (
-                  <>
-                    <StatusBadge status={h.fromStatus} />
-                    <span className="text-gray-400" aria-label="to">→</span>
-                    <StatusBadge status={h.toStatus} />
-                  </>
-                ) : (
-                  <span className="font-semibold text-gray-900">Marked as sent</span>
-                )}
-              </div>
-              <div className="text-xs text-gray-500 mt-1">
-                {formatDateTime(h.changedAt)} · {h.changedBy}
-              </div>
-              {h.note && <p className="text-gray-700 mt-1">{h.note}</p>}
+          <li key={h.id} className="text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              {h.fromStatus ? (
+                <>
+                  <StatusBadge status={h.fromStatus} />
+                  <span className="text-ink-3" aria-label="to">
+                    →
+                  </span>
+                  <StatusBadge status={h.toStatus} />
+                </>
+              ) : (
+                <span className="font-semibold text-ink">Filed as sent</span>
+              )}
             </div>
+            <div className="mt-1 text-xs text-ink-3">
+              {formatDateTime(h.changedAt)} · {h.changedBy}
+            </div>
+            {h.note && <p className="mt-1 text-ink-2">{h.note}</p>}
           </li>
         ))}
       </ol>
@@ -248,108 +269,124 @@ export default function ProposalDetailClient({ id }: { id: string }) {
     fetch(`/api/proposals/${encodeURIComponent(id)}`)
       .then(async (r) => {
         const data = await r.json();
-        if (!r.ok) throw new Error(r.status === 404 ? "Proposal not found" : data.error || "Failed to load");
+        if (!r.ok) throw new Error(r.status === 404 ? "This bid doesn’t exist or was removed." : data.error || "Could not load the bid.");
         setProposal(data);
       })
-      .catch((e) => setError(e.message || "Failed to load"));
+      .catch((e) => setError(e.message || "Could not load the bid."));
   }, [id]);
+
+  const back = (
+    <Link href="/crm" className="btn-quiet -ml-2" aria-label="All sent bids">
+      <IconArrowLeft size={18} />
+      <span className="hidden sm:inline">Sent bids</span>
+    </Link>
+  );
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-        <div className="bg-white border border-gray-200 rounded-xl p-8 text-center max-w-sm">
-          <p className="font-semibold text-gray-900 mb-4">{error}</p>
-          <Link href="/crm" className="text-sm font-semibold text-blue-700 hover:text-blue-900">
-            ← Back to sent proposals
-          </Link>
+      <>
+        <PageBar title="Bid not found" leading={back} />
+        <div className="mx-auto max-w-xl px-4 py-12 sm:px-8">
+          <ErrorNote>{error}</ErrorNote>
         </div>
-      </div>
+      </>
     );
   }
 
   if (!proposal) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-      </div>
+      <>
+        <PageBar title="Loading bid…" leading={back} />
+        <div className="mx-auto grid max-w-[1320px] gap-6 px-4 py-6 sm:px-8 lg:grid-cols-[360px_1fr]" aria-hidden="true">
+          <div className="h-80 animate-pulse rounded-lg bg-rule-soft" />
+          <div className="h-[28rem] animate-pulse rounded-lg bg-rule-soft" />
+        </div>
+      </>
     );
   }
 
-  const meta: [string, React.ReactNode][] = [
-    ["Profile", proposal.profileName],
-    ["Type", proposal.proposalType === "MILESTONE" ? "By Milestone" : "By Project"],
-    ["Match score", proposal.matchScore ?? "—"],
-    ["Sent", `${formatDateTime(proposal.sentAt)} by ${proposal.sentBy}`],
-  ];
+  const v = proposal.verdict ?? {};
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 pb-16">
-      <header className="bg-white border-b border-gray-200 px-4 md:px-6 py-4">
-        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <Link href="/crm" className="text-sm font-semibold text-blue-700 hover:text-blue-900">
-            ← All sent proposals
-          </Link>
-          {pageUrl && <CopyButton text={pageUrl} label="Copy link to this record" />}
-        </div>
-      </header>
+    <>
+      <PageBar title={proposal.jobTitle} leading={back}>
+        <StatusBadge status={proposal.status} />
+        {pageUrl && <CopyButton text={pageUrl} label="Copy link" />}
+      </PageBar>
 
-      <main className="max-w-4xl mx-auto px-4 md:px-6 pt-6">
-        <div className="mb-6">
-          <div className="flex flex-wrap items-start gap-3 mb-3">
-            <h1 className="text-2xl font-extrabold text-gray-900 grow min-w-0 break-words">
-              {proposal.jobTitle}
-            </h1>
-            <StatusBadge status={proposal.status} />
+      <div className="border-b border-rule bg-sheet px-4 pb-4 sm:px-8">
+        <dl className="mx-auto flex max-w-[1320px] flex-wrap gap-x-8 gap-y-2 text-sm">
+          <div>
+            <dt className="sr-only">Reference</dt>
+            <dd className="font-mono font-bold text-form">{formatRef(proposal.refNumber)}</dd>
           </div>
-          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-            {meta.map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-xs font-bold uppercase tracking-wider text-gray-500">{k}</dt>
-                <dd className="text-gray-900">{v}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="flex gap-1.5">
+            <dt className="text-ink-3">Profile</dt>
+            <dd className="font-semibold text-ink">{proposal.profileName}</dd>
+          </div>
+          <div className="flex gap-1.5">
+            <dt className="text-ink-3">Format</dt>
+            <dd className="font-semibold text-ink">{proposal.proposalType === "MILESTONE" ? "By milestone" : "By project"}</dd>
+          </div>
+          <div className="flex gap-1.5">
+            <dt className="text-ink-3">Sent</dt>
+            <dd className="text-ink">
+              {formatDateTime(proposal.sentAt)} by <b className="font-semibold">{proposal.sentBy}</b>
+            </dd>
+          </div>
           {proposal.jobUrl && (
-            <a
-              href={proposal.jobUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block mt-3 text-sm font-semibold text-blue-700 hover:text-blue-900 break-all"
-            >
-              Open job post ↗
-            </a>
+            <div>
+              <dt className="sr-only">Job post</dt>
+              <dd>
+                <a
+                  href={proposal.jobUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-form hover:underline"
+                >
+                  Open job on Upwork <IconExternal size={14} />
+                </a>
+              </dd>
+            </div>
           )}
+        </dl>
+      </div>
+
+      <div className="mx-auto grid max-w-[1320px] gap-6 px-4 py-6 sm:px-8 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-8">
+        <aside className="flex flex-col gap-4">
+          <StatusControls proposal={proposal} onUpdated={setProposal} />
+          <History entries={proposal.history} />
+          <section className="panel p-5" aria-label="Verdict at send time">
+            <VerdictPanel
+              animate={false}
+              score={proposal.matchScore}
+              recommended={(proposal.matchScore ?? 0) >= 70}
+              criteria={v.criteria ?? []}
+              redFlags={v.redFlags ?? []}
+              facts={v.facts ?? []}
+            />
+          </section>
+        </aside>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <Schedules
+            schedules={buildSchedules({
+              coverLetter: proposal.coverLetter,
+              jobQuestions: proposal.jobQuestions ?? [],
+              milestonePlan: proposal.milestonePlan,
+              screeningAnswers: proposal.screeningAnswers ?? [],
+            })}
+          />
+          <details className="panel px-5 py-4 text-sm">
+            <summary className="cursor-pointer font-semibold text-ink">Full analysis</summary>
+            <div className="mt-3 whitespace-pre-wrap leading-relaxed text-ink-2">{proposal.analysis}</div>
+          </details>
+          <details className="panel px-5 py-4 text-sm">
+            <summary className="cursor-pointer font-semibold text-ink">Original job post</summary>
+            <div className="mt-3 whitespace-pre-wrap leading-relaxed text-ink-2">{proposal.jobText}</div>
+          </details>
         </div>
-
-        <StatusControls proposal={proposal} onUpdated={setProposal} />
-
-        <section className="mb-6" aria-labelledby="letter-h">
-          <h2 id="letter-h" className="text-base font-bold text-gray-900 mb-3">
-            Cover letter
-          </h2>
-          <div className="relative">
-            <CopyButton text={proposal.coverLetter} className="absolute top-2 right-4" />
-            <pre className="whitespace-pre-wrap font-mono text-sm text-black bg-white border border-gray-300 rounded-lg p-4 pr-20">
-              {proposal.coverLetter}
-            </pre>
-          </div>
-        </section>
-
-        <JobQuestionsNote questions={proposal.jobQuestions ?? []} />
-        {proposal.milestonePlan && <MilestonePlanSection plan={proposal.milestonePlan} />}
-        <ScreeningSection answers={proposal.screeningAnswers ?? []} />
-
-        <History entries={proposal.history} />
-
-        <details className="bg-white border border-gray-200 rounded-xl p-5 mb-4">
-          <summary className="cursor-pointer font-bold text-gray-900">Analysis</summary>
-          <pre className="mt-3 whitespace-pre-wrap font-sans text-sm text-gray-800">{proposal.analysis}</pre>
-        </details>
-        <details className="bg-white border border-gray-200 rounded-xl p-5">
-          <summary className="cursor-pointer font-bold text-gray-900">Original job post</summary>
-          <pre className="mt-3 whitespace-pre-wrap font-sans text-sm text-gray-800">{proposal.jobText}</pre>
-        </details>
-      </main>
-    </div>
+      </div>
+    </>
   );
 }

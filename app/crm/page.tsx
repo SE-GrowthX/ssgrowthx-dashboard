@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { formatDateTime, StatusBadge } from "@/app/components/proposalParts";
+import { PageBar } from "@/app/components/AppShell";
+import { ErrorNote, formatDate, formatRef, StatusBadge } from "@/app/components/proposalParts";
+import { IconSearch } from "@/app/components/icons";
 import {
   PROPOSAL_STATUSES,
   STATUS_META,
@@ -12,6 +15,7 @@ import {
 
 type Row = {
   id: string;
+  refNumber: number;
   jobTitle: string;
   jobUrl: string | null;
   profileName: string;
@@ -25,9 +29,6 @@ type Row = {
 
 type Counts = Record<ProposalStatus, number>;
 
-const fieldClass =
-  "border border-gray-300 rounded-lg px-3 py-2 text-sm text-black bg-white focus:outline-none focus:ring-2 focus:ring-blue-500";
-
 /** yyyy-mm-dd (local) -> ISO start of that local day, optionally shifted. */
 function localDayIso(day: string, addDays = 0): string {
   const d = new Date(`${day}T00:00:00`);
@@ -35,7 +36,8 @@ function localDayIso(day: string, addDays = 0): string {
   return d.toISOString();
 }
 
-export default function CrmListPage() {
+export default function SentBidsPage() {
+  const router = useRouter();
   const [status, setStatus] = useState<ProposalStatus | "">("");
   const [profile, setProfile] = useState("");
   const [from, setFrom] = useState("");
@@ -80,82 +82,64 @@ export default function CrmListPage() {
     fetch(`/api/proposals?${queryKey}`, { signal: controller.signal })
       .then(async (r) => {
         const data = await r.json();
-        if (!r.ok) throw new Error(data.error || "Failed to load proposals");
+        if (!r.ok) throw new Error(data.error || "Could not load sent bids.");
         setResult({ key: queryKey, rows: data.items, counts: data.counts, error: "" });
       })
       .catch((e) => {
         if (e.name === "AbortError") return;
-        setResult((prev) => ({
-          ...prev,
-          key: queryKey,
-          error: e.message || "Failed to load proposals",
-        }));
+        setResult((prev) => ({ ...prev, key: queryKey, error: e.message || "Could not load sent bids." }));
       });
     return () => controller.abort();
   }, [queryKey]);
 
   const { rows, counts, error } = result;
   const loading = result.key !== queryKey;
-
   const total = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : 0;
   const hasFilters = Boolean(profile || from || to || search);
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <header className="bg-white border-b border-gray-200 px-4 md:px-6 py-4">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="text-sm font-medium text-gray-600 hover:text-blue-600">
-              ← Proposal Bot
-            </Link>
-            <span className="text-gray-300">|</span>
-            <h1 className="text-xl font-bold text-gray-800">Sent Proposals</h1>
-          </div>
-          <span className="text-sm text-gray-500">
-            {total} proposal{total === 1 ? "" : "s"} tracked
-          </span>
-        </div>
-      </header>
+    <>
+      <PageBar title="Sent bids">
+        <span className="font-mono text-sm tabular text-ink-3">{total} filed</span>
+      </PageBar>
 
-      <main className="max-w-6xl mx-auto px-4 md:px-6 py-6">
-        {/* Status tabs */}
-        <div className="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Filter by status">
+      <div className="mx-auto flex max-w-[1320px] flex-col gap-5 px-4 py-6 sm:px-8">
+        <div role="tablist" aria-label="Filter by status" className="flex gap-1 overflow-x-auto border-b border-rule">
           {(["", ...PROPOSAL_STATUSES] as const).map((s) => {
-            const active = status === s;
+            const on = status === s;
             const count = s ? counts?.[s] ?? 0 : total;
             return (
               <button
                 key={s || "all"}
+                type="button"
                 role="tab"
-                aria-selected={active}
+                aria-selected={on}
                 onClick={() => setStatus(s)}
-                className={`text-sm font-semibold px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
-                  active
-                    ? "bg-blue-600 border-blue-600 text-white"
-                    : "bg-white border-gray-300 text-gray-700 hover:border-blue-500"
+                className={`-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors ${
+                  on ? "border-form text-form" : "border-transparent text-ink-2 hover:text-ink"
                 }`}
               >
-                {s ? STATUS_META[s].label : "All"}{" "}
-                <span className={active ? "text-blue-100" : "text-gray-400"}>{count}</span>
+                {s ? STATUS_META[s].label : "All"}
+                <span className="font-mono text-xs tabular text-ink-3">{count}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Filters */}
-        <div className="flex flex-wrap items-end gap-3 mb-5 bg-white border border-gray-200 rounded-xl p-4">
-          <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-gray-600 grow min-w-[180px]">
-            Search job title
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="relative min-w-[220px] flex-1">
+            <span className="field-label">Search</span>
+            <IconSearch size={16} className="pointer-events-none absolute bottom-3 left-3 text-ink-3" />
             <input
-              className={fieldClass}
+              className="field pl-9"
               value={search}
-              placeholder="e.g. chatbot"
+              placeholder="Job title or BID-0042"
               onChange={(e) => setSearch(e.target.value)}
             />
           </label>
-          <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-gray-600">
-            Profile
-            <select className={fieldClass} value={profile} onChange={(e) => setProfile(e.target.value)}>
+          <label>
+            <span className="field-label">Profile</span>
+            <select className="field pr-8" value={profile} onChange={(e) => setProfile(e.target.value)}>
               <option value="">All profiles</option>
               {profiles.map((p) => (
                 <option key={p} value={p}>
@@ -164,13 +148,13 @@ export default function CrmListPage() {
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-gray-600">
-            Sent from
-            <input type="date" className={fieldClass} value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+          <label>
+            <span className="field-label">Sent from</span>
+            <input type="date" className="field" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
           </label>
-          <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-gray-600">
-            Sent to
-            <input type="date" className={fieldClass} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+          <label>
+            <span className="field-label">to</span>
+            <input type="date" className="field" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
           </label>
           {hasFilters && (
             <button
@@ -181,50 +165,55 @@ export default function CrmListPage() {
                 setTo("");
                 setSearch("");
               }}
-              className="text-sm text-blue-700 hover:text-blue-900 font-semibold py-2 cursor-pointer"
+              className="btn-quiet mb-0.5 text-form"
             >
               Clear filters
             </button>
           )}
         </div>
 
-        {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">
-            {error}
-          </div>
-        )}
+        {error && <ErrorNote>{error}</ErrorNote>}
 
-        <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
-              <tr>
-                <th className="px-4 py-3 font-bold">Job</th>
-                <th className="px-4 py-3 font-bold">Profile</th>
-                <th className="px-4 py-3 font-bold">Type</th>
-                <th className="px-4 py-3 font-bold text-right">Score</th>
-                <th className="px-4 py-3 font-bold">Sent</th>
-                <th className="px-4 py-3 font-bold">Status</th>
+        <div className="panel overflow-x-auto">
+          <table className="w-full min-w-[860px] text-sm">
+            <thead>
+              <tr className="border-b border-rule text-left text-xs font-semibold text-ink-3">
+                <th scope="col" className="px-4 py-3 font-semibold">Bid</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Job</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Profile</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Format</th>
+                <th scope="col" className="px-4 py-3 text-right font-semibold">Score</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Sent</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Status</th>
               </tr>
             </thead>
-            <tbody className={loading ? "opacity-60" : ""}>
+            <tbody className={loading && rows.length ? "opacity-55 transition-opacity" : ""}>
               {rows.map((r) => (
-                <tr key={r.id} className="border-t border-gray-100 hover:bg-blue-50/40">
-                  <td className="px-4 py-3 max-w-[340px]">
+                <tr
+                  key={r.id}
+                  onClick={() => router.push(`/crm/${r.id}`)}
+                  className="cursor-pointer border-b border-rule-soft last:border-0 hover:bg-paper"
+                >
+                  <td className="whitespace-nowrap px-4 py-3">
                     <Link
                       href={`/crm/${r.id}`}
-                      className="font-semibold text-blue-800 hover:text-blue-950 hover:underline line-clamp-2"
+                      onClick={(e) => e.stopPropagation()}
+                      className="font-mono text-[13px] font-bold text-form hover:underline"
                     >
-                      {r.jobTitle}
+                      {formatRef(r.refNumber)}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap">{r.profileName}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">
+                  <td className="max-w-[380px] px-4 py-3">
+                    <span className="line-clamp-2 font-semibold text-ink">{r.jobTitle}</span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-2">{r.profileName}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-2">
                     {r.proposalType === "MILESTONE" ? "Milestone" : "Project"}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums">{r.matchScore ?? "—"}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <div>{formatDateTime(r.sentAt)}</div>
-                    <div className="text-xs text-gray-500">by {r.sentBy}</div>
+                  <td className="px-4 py-3 text-right font-mono tabular text-ink">{r.matchScore ?? "–"}</td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <div className="text-ink">{formatDate(r.sentAt)}</div>
+                    <div className="text-xs text-ink-3">{r.sentBy}</div>
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={r.status} />
@@ -234,23 +223,30 @@ export default function CrmListPage() {
             </tbody>
           </table>
 
-          {!loading && rows.length === 0 && (
-            <div className="text-center py-14 px-4">
-              <p className="font-semibold text-gray-800 mb-1">
-                {total === 0 && !hasFilters ? "No sent proposals yet" : "No proposals match these filters"}
+          {!loading && rows.length === 0 && !error && (
+            <div className="px-6 py-16 text-center">
+              <p className="text-base font-bold text-ink">
+                {total === 0 && !hasFilters ? "No bids filed yet" : "No bids match these filters"}
               </p>
-              <p className="text-sm text-gray-500">
+              <p className="mx-auto mt-1 max-w-sm text-sm text-ink-2">
                 {total === 0 && !hasFilters
-                  ? 'Generate a proposal, send it on Upwork, then click "Proposal Sent".'
-                  : "Try another status or clear the filters."}
+                  ? "After you send a proposal on Upwork, press “Proposal sent” on the results screen to file it here."
+                  : "Try another status, or clear the filters."}
               </p>
+              {total === 0 && !hasFilters && (
+                <Link href="/" className="btn-primary mt-5">
+                  Analyze a job
+                </Link>
+              )}
             </div>
           )}
           {loading && rows.length === 0 && (
-            <p className="text-center py-14 text-sm text-gray-500">Loading proposals…</p>
+            <p className="px-6 py-16 text-center text-sm text-ink-3" role="status">
+              Loading bids…
+            </p>
           )}
         </div>
-      </main>
-    </div>
+      </div>
+    </>
   );
 }

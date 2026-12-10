@@ -205,4 +205,291 @@ export function Schedules({
   if (!current) return null;
 
   const onKey = (e: React.KeyboardEvent, index: number) => {
-    const last = schedules.leng
+    const last = schedules.length - 1;
+    const next =
+      e.key === "ArrowRight" ? (index === last ? 0 : index + 1)
+      : e.key === "ArrowLeft" ? (index === 0 ? last : index - 1)
+      : e.key === "Home" ? 0
+      : e.key === "End" ? last
+      : null;
+    if (next === null) return;
+    e.preventDefault();
+    select(schedules[next].id);
+    refs.current[next]?.focus();
+  };
+
+  return (
+    <div>
+      <div role="tablist" aria-label="Proposal schedules" className="flex gap-1 overflow-x-auto border-b-2 border-manila">
+        {schedules.map((s, i) => {
+          const on = s.id === current.id;
+          return (
+            <button
+              key={s.id}
+              ref={(el) => {
+                refs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`${uid}-tab-${s.id}`}
+              aria-selected={on}
+              aria-controls={`${uid}-panel-${s.id}`}
+              tabIndex={on ? 0 : -1}
+              onClick={() => select(s.id)}
+              onKeyDown={(e) => onKey(e, i)}
+              className={`flex items-center gap-2 whitespace-nowrap rounded-t-md px-4 py-2.5 text-sm font-bold transition-colors ${
+                on ? "bg-manila text-ink" : "text-ink-2 hover:bg-manila-soft hover:text-ink"
+              }`}
+            >
+              <span className={`font-mono text-xs ${on ? "text-manila-ink" : "text-ink-3"}`}>{s.letter}</span>
+              {s.label}
+              {s.count !== undefined && (
+                <span className="font-mono text-xs font-medium tabular text-ink-3">{s.count}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <div
+        role="tabpanel"
+        id={`${uid}-panel-${current.id}`}
+        aria-labelledby={`${uid}-tab-${current.id}`}
+        key={current.id}
+        className="animate-sheet-in rounded-b-lg border border-t-0 border-rule bg-sheet p-5 sm:p-6"
+      >
+        {current.content}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Schedule contents
+// ---------------------------------------------------------------------------
+
+export function CoverLetter({ text, jobQuestions = [] }: { text: string; jobQuestions?: string[] }) {
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-ink-3">
+          {text.trim().split(/\s+/).length} words · paste into the cover letter field
+        </p>
+        <CopyButton text={text} label="Copy cover letter" variant="primary" />
+      </div>
+      <div className="max-w-[72ch] whitespace-pre-wrap text-[15.5px] leading-[1.65] text-ink">{text}</div>
+      {jobQuestions.length > 0 && (
+        <details className="rounded-md border border-rule-soft bg-paper px-4 py-3 text-sm">
+          <summary className="cursor-pointer font-semibold text-ink">
+            Answers {jobQuestions.length} question{jobQuestions.length === 1 ? "" : "s"} from the job post
+          </summary>
+          <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-ink-2">
+            {jobQuestions.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function MilestoneBlock({ milestone, index }: { milestone: Milestone; index: number }) {
+  return (
+    <section className="rounded-lg border border-rule" aria-label={`Milestone ${index + 1}`}>
+      <header className="flex flex-wrap items-center gap-3 border-b border-rule-soft px-4 py-3">
+        <span className="font-mono text-xs font-bold text-manila-ink">M{index + 1}</span>
+        <h4 className="min-w-0 flex-1 text-[15px] font-bold text-ink">{milestone.name}</h4>
+        <span className="font-mono text-sm tabular text-ink-2">
+          {milestone.timelineDays}d · <b className="text-ink">${milestone.amount.toLocaleString("en-US")}</b>
+        </span>
+        <CopyButton text={formatMilestone(milestone, index)} label="Copy block" />
+      </header>
+      <dl className="px-4 py-1">
+        <CopyField label="Name" value={milestone.name} />
+        <CopyField label="Title" value={milestone.title} />
+        <CopyField label="Short title" value={milestone.shortTitle} />
+        <CopyField label="Timeline (days)" value={String(milestone.timelineDays)} mono />
+        <CopyField label="Amount (USD)" value={String(milestone.amount)} mono />
+      </dl>
+    </section>
+  );
+}
+
+export function MilestonePlanView({ plan }: { plan: MilestonePlan }) {
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <p className="text-[15px] text-ink">
+          <b className="font-mono tabular">${plan.totalPrice.toLocaleString("en-US")}</b> over{" "}
+          <b className="font-mono tabular">{plan.totalDays}</b> day{plan.totalDays === 1 ? "" : "s"} in{" "}
+          {plan.milestones.length} milestone{plan.milestones.length === 1 ? "" : "s"}
+        </p>
+        {plan.pricingNote && <p className="text-sm text-ink-3">{plan.pricingNote}</p>}
+      </div>
+
+      {/* Each bar's length is its share of the total days. */}
+      <div className="flex gap-1" aria-hidden="true">
+        {plan.milestones.map((m, i) => (
+          <div key={i} className="min-w-0" style={{ flexGrow: m.timelineDays, flexBasis: 0 }}>
+            <div className={`h-2 rounded-sm ${i % 2 ? "bg-form/60" : "bg-form"}`} />
+            <div className="mt-1.5 truncate font-mono text-xs tabular text-ink-3">
+              M{i + 1} · {m.timelineDays}d
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-4">
+        {plan.milestones.map((m, i) => (
+          <MilestoneBlock key={i} milestone={m} index={i} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ScreeningList({ answers }: { answers: ScreeningAnswer[] }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-ink-3">Each answer goes into its own field on the proposal form.</p>
+      <ol className="flex flex-col gap-4">
+        {answers.map((qa, i) => (
+          <li key={i} className="rounded-lg border border-rule">
+            <div className="flex items-start gap-3 border-b border-rule-soft px-4 py-3">
+              <span className="pt-0.5 font-mono text-xs font-bold text-manila-ink">Q{i + 1}</span>
+              <p className="min-w-0 flex-1 text-[15px] font-semibold text-ink">{qa.question}</p>
+              <CopyButton text={qa.answer} label="Copy answer" />
+            </div>
+            <p className="max-w-[72ch] whitespace-pre-wrap px-4 py-3 text-[15px] leading-relaxed text-ink">
+              {qa.answer}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** Build the lettered schedules for a proposal; letters follow what exists. */
+export function buildSchedules({
+  coverLetter,
+  jobQuestions,
+  milestonePlan,
+  screeningAnswers,
+}: {
+  coverLetter: string;
+  jobQuestions: string[];
+  milestonePlan: MilestonePlan | null;
+  screeningAnswers: ScreeningAnswer[];
+}): Schedule[] {
+  const list: Omit<Schedule, "letter">[] = [
+    { id: "letter", label: "Cover letter", content: <CoverLetter text={coverLetter} jobQuestions={jobQuestions} /> },
+  ];
+  if (milestonePlan) {
+    list.push({
+      id: "milestones",
+      label: "Milestones",
+      count: milestonePlan.milestones.length,
+      content: <MilestonePlanView plan={milestonePlan} />,
+    });
+  }
+  if (screeningAnswers.length > 0) {
+    list.push({
+      id: "screening",
+      label: "Screening",
+      count: screeningAnswers.length,
+      content: <ScreeningList answers={screeningAnswers} />,
+    });
+  }
+  return list.map((s, i) => ({ ...s, letter: String.fromCharCode(65 + i) }));
+}
+
+// ---------------------------------------------------------------------------
+// Status
+// ---------------------------------------------------------------------------
+
+export function StatusBadge({ status }: { status: ProposalStatus }) {
+  const meta = STATUS_META[status];
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold ${meta.badge}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} aria-hidden="true" />
+      {meta.label}
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Small utilities
+// ---------------------------------------------------------------------------
+
+const NAME_KEY = "proposal-bot:user-name";
+const nameListeners = new Set<() => void>();
+let memoryName = ""; // fallback when localStorage is blocked
+
+function readName(): string {
+  try {
+    return localStorage.getItem(NAME_KEY) ?? memoryName;
+  } catch {
+    return memoryName;
+  }
+}
+
+function subscribeName(listener: () => void) {
+  nameListeners.add(listener);
+  const onStorage = (e: StorageEvent) => e.key === NAME_KEY && listener();
+  window.addEventListener("storage", onStorage);
+  return () => {
+    nameListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/**
+ * There is no login yet, so "sent by" / "changed by" is a name the user types
+ * once; it is remembered in this browser only.
+ */
+export function useRememberedName(): [string, (name: string) => void] {
+  const name = useSyncExternalStore(subscribeName, readName, () => "");
+  const update = useCallback((value: string) => {
+    memoryName = value;
+    try {
+      localStorage.setItem(NAME_KEY, value);
+    } catch {
+      // blocked storage: keep it in memory for this tab
+    }
+    nameListeners.forEach((l) => l());
+  }, []);
+  return [name, update];
+}
+
+const noopSubscribe = () => () => {};
+
+/** window.location.origin on the client, "" during server render. */
+export function useOrigin(): string {
+  return useSyncExternalStore(noopSubscribe, () => window.location.origin, () => "");
+}
+
+export function formatDateTime(value: string | Date) {
+  return new Date(value).toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+export function formatDate(value: string | Date) {
+  return new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+export function ErrorNote({ children }: { children: React.ReactNode }) {
+  return (
+    <div role="alert" className="flex items-start gap-2 rounded-md bg-oxide-tint px-3.5 py-3 text-sm text-ink">
+      <IconAlert size={16} className="mt-0.5 shrink-0 text-oxide" />
+      <div>{children}</div>
+    </div>
+  );
+}

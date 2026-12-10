@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import { MAX_NAME_LENGTH, type ProposalStatus, type ProposalType } from "@/app/lib/proposalStatus";
 import type { MilestonePlan } from "@/app/lib/milestonePlan";
-import type { ScreeningAnswer } from "@/app/lib/proposalOutput";
-import { formatDateTime, StatusBadge, useRememberedName } from "./proposalParts";
+import type { Criterion, JobFact, ScreeningAnswer } from "@/app/lib/proposalOutput";
+import { PROPOSALS_CHANGED } from "./AppShell";
+import { ErrorNote, formatDateTime, formatRef, StatusBadge, useRememberedName } from "./proposalParts";
+import { IconArrowRight, IconCheck, IconSend } from "./icons";
 
 export type SentProposalPayload = {
   profile: string;
   jobText: string;
   analysis: string;
   matchScore: number | null;
+  verdict: { criteria: Criterion[]; redFlags: string[]; facts: JobFact[] };
   proposalType: ProposalType;
   coverLetter: string;
   milestonePlan: MilestonePlan | null;
@@ -21,6 +24,7 @@ export type SentProposalPayload = {
 
 type Duplicate = {
   id: string;
+  refNumber: number;
   jobTitle: string;
   profileName: string;
   sentBy: string;
@@ -28,31 +32,28 @@ type Duplicate = {
   status: ProposalStatus;
 };
 
-const inputClass =
-  "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-black focus:outline-none focus:ring-2 focus:ring-blue-500";
-
 /** First Upwork link in the pasted post, if any. */
 export function findJobUrl(jobText: string): string {
   return jobText.match(/https?:\/\/(?:www\.)?upwork\.com\/[^\s)"'<>]+/i)?.[0] ?? "";
 }
 
-export default function MarkSentPanel({
-  payload,
-  defaultTitle,
-  defaultUrl,
-}: {
-  payload: SentProposalPayload;
-  defaultTitle: string;
-  defaultUrl: string;
-}) {
-  const [open, setOpen] = useState(false);
+const MarkSentPanel = forwardRef<
+  HTMLDivElement,
+  {
+    payload: SentProposalPayload;
+    defaultTitle: string;
+    defaultUrl: string;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+  }
+>(function MarkSentPanel({ payload, defaultTitle, defaultUrl, open, onOpenChange }, ref) {
   const [jobTitle, setJobTitle] = useState(defaultTitle);
   const [jobUrl, setJobUrl] = useState(defaultUrl);
   const [sentBy, setSentBy] = useRememberedName();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [duplicates, setDuplicates] = useState<Duplicate[]>([]);
-  const [savedId, setSavedId] = useState<string | null>(null);
+  const [saved, setSaved] = useState<{ id: string; refNumber: number } | null>(null);
 
   const save = async (force: boolean) => {
     setSaving(true);
@@ -68,25 +69,26 @@ export default function MarkSentPanel({
         setDuplicates(data.duplicates ?? []);
         return;
       }
-      if (!res.ok) throw new Error(data.error || "Failed to save");
+      if (!res.ok) throw new Error(data.error || "Could not save the bid. Try again.");
       setDuplicates([]);
-      setSavedId(data.id);
+      setSaved({ id: data.id, refNumber: data.refNumber });
+      window.dispatchEvent(new Event(PROPOSALS_CHANGED));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to save");
+      setError(e instanceof Error ? e.message : "Could not save the bid. Try again.");
     } finally {
       setSaving(false);
     }
   };
 
-  if (savedId) {
+  if (saved) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 rounded-lg p-4">
-        <p className="text-sm font-semibold text-emerald-800">Saved to CRM as Sent.</p>
-        <Link
-          href={`/crm/${savedId}`}
-          className="text-sm font-semibold text-emerald-800 underline hover:text-emerald-950"
-        >
-          Open record →
+      <div ref={ref} className="flex flex-wrap items-center gap-3 rounded-lg bg-form-tint px-5 py-4">
+        <IconCheck size={20} className="text-form" />
+        <p className="flex-1 text-[15px] text-ink">
+          Filed as <b className="font-mono">{formatRef(saved.refNumber)}</b> with status Sent.
+        </p>
+        <Link href={`/crm/${saved.id}`} className="btn-secondary">
+          Open bid <IconArrowRight size={16} />
         </Link>
       </div>
     );
@@ -94,137 +96,110 @@ export default function MarkSentPanel({
 
   if (!open) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-5">
-        <p className="text-sm text-gray-600">Submitted this on Upwork? Track it in the CRM.</p>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm transition-colors cursor-pointer"
-        >
-          Proposal Sent
+      <div ref={ref} className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-rule-strong px-5 py-4">
+        <p className="flex-1 text-[15px] text-ink-2">Submitted it on Upwork? File the bid to track replies.</p>
+        <button type="button" onClick={() => onOpenChange(true)} className="btn-primary">
+          <IconSend size={16} /> Proposal sent
         </button>
       </div>
     );
   }
 
-  const canSave = jobTitle.trim() && sentBy.trim() && !saving;
+  const canSave = Boolean(jobTitle.trim() && sentBy.trim()) && !saving;
 
   return (
-    <form
-      className="border border-gray-300 rounded-lg p-5 bg-gray-50"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (canSave) save(false);
-      }}
-    >
-      <h3 className="text-base font-bold text-gray-900 mb-4">Save sent proposal to CRM</h3>
-
-      <div className="grid gap-3 mb-4">
-        <label className="block">
-          <span className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-            Job title *
-          </span>
-          <input
-            className={inputClass}
-            value={jobTitle}
-            maxLength={300}
-            required
-            onChange={(e) => setJobTitle(e.target.value)}
-          />
-        </label>
-        <label className="block">
-          <span className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-            Job link
-          </span>
-          <input
-            className={inputClass}
-            value={jobUrl}
-            inputMode="url"
-            placeholder="https://www.upwork.com/jobs/~01…"
-            onChange={(e) => setJobUrl(e.target.value)}
-          />
-        </label>
-        <label className="block">
-          <span className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-            Sent by (your name) *
-          </span>
-          <input
-            className={inputClass}
-            value={sentBy}
-            maxLength={MAX_NAME_LENGTH}
-            required
-            onChange={(e) => setSentBy(e.target.value)}
-          />
-        </label>
-      </div>
-
-      {error && (
-        <div className="mb-3 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">
-          {error}
-        </div>
-      )}
-
-      {duplicates.length > 0 ? (
-        <div className="p-4 bg-amber-50 border border-amber-300 rounded-lg" role="alert">
-          <p className="text-sm font-semibold text-amber-900 mb-2">
-            This job was already marked as sent:
+    <div ref={ref} className="rounded-lg border border-form/40 bg-sheet shadow-sheet">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (canSave) save(false);
+        }}
+        className="flex flex-col gap-4 p-5"
+      >
+        <div>
+          <h3 className="text-base font-bold text-ink">File this bid</h3>
+          <p className="mt-0.5 text-sm text-ink-3">
+            Saves the letter, milestones and answers exactly as sent, with status Sent.
           </p>
-          <ul className="space-y-2 mb-4">
-            {duplicates.map((d) => (
-              <li key={d.id} className="text-sm text-gray-800 flex flex-wrap items-center gap-2">
-                <StatusBadge status={d.status} />
-                <span>
-                  {formatDateTime(d.sentAt)} · {d.profileName} · by {d.sentBy}
-                </span>
-                <Link
-                  href={`/crm/${d.id}`}
-                  target="_blank"
-                  className="text-blue-700 underline hover:text-blue-900"
-                >
-                  View
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => save(true)}
-              className="bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2 rounded-lg cursor-pointer"
-            >
-              {saving ? "Saving..." : "Save anyway"}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="sm:col-span-2">
+            <span className="field-label">Job title</span>
+            <input className="field" value={jobTitle} maxLength={300} required onChange={(e) => setJobTitle(e.target.value)} />
+          </label>
+          <label>
+            <span className="field-label">Job link</span>
+            <input
+              className="field"
+              value={jobUrl}
+              inputMode="url"
+              placeholder="https://www.upwork.com/jobs/~01…"
+              onChange={(e) => setJobUrl(e.target.value)}
+            />
+            <span className="field-hint">Used to catch the same job being filed twice.</span>
+          </label>
+          <label>
+            <span className="field-label">Sent by</span>
+            <input
+              className="field"
+              value={sentBy}
+              maxLength={MAX_NAME_LENGTH}
+              required
+              placeholder="Your name"
+              onChange={(e) => setSentBy(e.target.value)}
+            />
+            <span className="field-hint">Remembered on this computer.</span>
+          </label>
+        </div>
+
+        {error && <ErrorNote>{error}</ErrorNote>}
+
+        {duplicates.length > 0 ? (
+          <div role="alert" className="rounded-md bg-interview-tint p-4">
+            <p className="text-sm font-bold text-ink">This job is already filed</p>
+            <ul className="mt-2 flex flex-col gap-2">
+              {duplicates.map((d) => (
+                <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink">
+                  <Link href={`/crm/${d.id}`} target="_blank" className="font-mono font-bold text-form underline">
+                    {formatRef(d.refNumber)}
+                  </Link>
+                  <StatusBadge status={d.status} />
+                  <span className="text-ink-2">
+                    {formatDateTime(d.sentAt)} · {d.profileName} · {d.sentBy}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" disabled={saving} onClick={() => save(true)} className="btn-primary">
+                {saving ? "Filing…" : "File it again anyway"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDuplicates([]);
+                  onOpenChange(false);
+                }}
+                className="btn-secondary"
+              >
+                Don’t file
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" onClick={() => onOpenChange(false)} className="btn-secondary">
+              Cancel
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDuplicates([]);
-                setOpen(false);
-              }}
-              className="text-sm text-gray-700 hover:text-gray-900 px-2 cursor-pointer"
-            >
-              Don&apos;t save
+            <button type="submit" disabled={!canSave} className="btn-primary">
+              {saving ? "Filing…" : "File bid"}
             </button>
           </div>
-        </div>
-      ) : (
-        <div className="flex items-center justify-end gap-3">
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={!canSave}
-            className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2 rounded-lg cursor-pointer"
-          >
-            {saving ? "Saving..." : "Save to CRM"}
-          </button>
-        </div>
-      )}
-    </form>
+        )}
+      </form>
+    </div>
   );
-}
+});
+
+export default MarkSentPanel;

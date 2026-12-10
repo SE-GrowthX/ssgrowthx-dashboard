@@ -1,38 +1,108 @@
 "use client";
-import Image from "next/image";
+
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { MAX_MILESTONES, MIN_MILESTONES, type MilestonePlan } from "@/app/lib/milestonePlan";
-import type { ScreeningAnswer } from "@/app/lib/proposalOutput";
-import {
-  CopyButton,
-  escapeHtml,
-  JobQuestionsNote,
-  MilestonePlanSection,
-  ScreeningSection,
-} from "@/app/components/proposalParts";
+import { useEffect, useRef, useState } from "react";
+import { PageBar } from "@/app/components/AppShell";
 import MarkSentPanel, { findJobUrl } from "@/app/components/MarkSentPanel";
+import {
+  buildSchedules,
+  ErrorNote,
+  Schedules,
+  VerdictPanel,
+} from "@/app/components/proposalParts";
+import { IconArrowLeft, IconCheck, IconClose, IconMilestones, IconSend } from "@/app/components/icons";
+import { MAX_MILESTONES, MIN_MILESTONES, type MilestonePlan } from "@/app/lib/milestonePlan";
+import type { Criterion, JobFact, ScreeningAnswer } from "@/app/lib/proposalOutput";
 
 type ApplyMode = "project" | "milestone";
+type ProfileOption = { id: string; name: string; title: string; hourlyRate: number };
 
+type Analysis = {
+  profile: ProfileOption | null;
+  profileName: string;
+  jobText: string;
+  jobTitle: string;
+  analysis: string;
+  score: number | null;
+  recommended: boolean;
+  criteria: Criterion[];
+  redFlags: string[];
+  facts: JobFact[];
+  proposal: string;
+  jobQuestions: string[];
+  screeningAnswers: ScreeningAnswer[];
+};
 
-function ApplyModeModal({
-  onClose,
-  onChooseProject,
-  onGenerateMilestones,
+type MilestoneResult = {
+  plan: MilestonePlan;
+  proposal: string;
+  jobQuestions: string[];
+  screeningAnswers: ScreeningAnswer[];
+};
+
+const MAX_JOB_LENGTH = 20000;
+const PROFILE_KEY = "proposal-bot:last-profile";
+
+const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+
+// ---------------------------------------------------------------------------
+// Apply-mode chooser: shown as a popup after a Recommended verdict, and inline
+// when the popup was dismissed.
+// ---------------------------------------------------------------------------
+
+function ModeOptions({
+  onProject,
+  onMilestone,
+  autoFocus = false,
+}: {
+  onProject: () => void;
+  onMilestone: () => void;
+  autoFocus?: boolean;
+}) {
+  const option =
+    "group flex w-full items-start gap-4 rounded-lg border border-rule-strong bg-sheet p-4 text-left transition-colors hover:border-form hover:bg-form-tint";
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <button type="button" autoFocus={autoFocus} onClick={onProject} className={option}>
+        <IconSend size={22} className="mt-0.5 shrink-0 text-form" />
+        <span>
+          <span className="block text-[15px] font-bold text-ink">By project</span>
+          <span className="mt-1 block text-sm leading-snug text-ink-2">
+            One fixed price. The cover letter is ready now.
+          </span>
+        </span>
+      </button>
+      <button type="button" onClick={onMilestone} className={option}>
+        <IconMilestones size={22} className="mt-0.5 shrink-0 text-form" />
+        <span>
+          <span className="block text-[15px] font-bold text-ink">By milestone</span>
+          <span className="mt-1 block text-sm leading-snug text-ink-2">
+            Split scope and price into milestones; the letter references the plan.
+          </span>
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function ApplyModeDialog({
+  startOnCount,
   loading,
   error,
+  onClose,
+  onProject,
+  onGenerate,
 }: {
-  onClose: () => void;
-  onChooseProject: () => void;
-  onGenerateMilestones: (count: number) => void;
+  startOnCount: boolean;
   loading: boolean;
   error: string;
+  onClose: () => void;
+  onProject: () => void;
+  onGenerate: (count: number) => void;
 }) {
-  const [step, setStep] = useState<"choose" | "count">("choose");
+  const [step, setStep] = useState<"choose" | "count">(startOnCount ? "count" : "choose");
   const [count, setCount] = useState(3);
-  const validCount =
-    Number.isInteger(count) && count >= MIN_MILESTONES && count <= MAX_MILESTONES;
+  const valid = Number.isInteger(count) && count >= MIN_MILESTONES && count <= MAX_MILESTONES;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -43,125 +113,84 @@ function ApplyModeModal({
   }, [loading, onClose]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="apply-mode-title"
-    >
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6">
-        <div className="flex items-center justify-between mb-1">
-          <h3 id="apply-mode-title" className="text-lg font-bold text-gray-900">
-            {step === "choose" ? "This job is recommended" : "How many milestones?"}
-          </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={loading}
-            aria-label="Close"
-            className="text-gray-400 hover:text-gray-600 text-2xl leading-none cursor-pointer disabled:opacity-40"
-          >
-            &times;
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4" onClick={() => !loading && onClose()}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="apply-title"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-xl animate-sheet-in rounded-xl bg-sheet p-6 shadow-lift"
+      >
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <h2 id="apply-title" className="text-lg font-bold text-ink">
+              {step === "choose" ? "Worth applying. How do you want to bid?" : "How many milestones?"}
+            </h2>
+            <p className="mt-1 text-sm text-ink-2">
+              {step === "choose"
+                ? "You can switch later; each format keeps its own letter and answers."
+                : "The total price and the scope are split across this many milestones."}
+            </p>
+          </div>
+          <button type="button" onClick={onClose} disabled={loading} aria-label="Close" className="btn-quiet -mr-2 -mt-1 p-2">
+            <IconClose size={18} />
           </button>
         </div>
 
         {step === "choose" ? (
-          <>
-            <p className="text-sm text-gray-600 mb-5">
-              How do you want to apply?
-            </p>
-            <div className="grid gap-3">
-              <button
-                type="button"
-                onClick={onChooseProject}
-                className="text-left border border-gray-300 hover:border-blue-500 hover:bg-blue-50 rounded-lg p-4 transition-colors cursor-pointer"
-              >
-                <div className="font-semibold text-gray-900">By Project</div>
-                <div className="text-sm text-gray-600">
-                  One fixed price. Shows the cover letter right away.
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setStep("count")}
-                className="text-left border border-gray-300 hover:border-blue-500 hover:bg-blue-50 rounded-lg p-4 transition-colors cursor-pointer"
-              >
-                <div className="font-semibold text-gray-900">By Milestone</div>
-                <div className="text-sm text-gray-600">
-                  Split the work and price into milestones, with a cover letter
-                  that references the plan.
-                </div>
-              </button>
-            </div>
-          </>
+          <ModeOptions autoFocus onProject={onProject} onMilestone={() => setStep("count")} />
         ) : (
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (validCount && !loading) onGenerateMilestones(count);
+              if (valid && !loading) onGenerate(count);
             }}
           >
-            <p className="text-sm text-gray-600 mb-4">
-              The total price and scope will be split across this many
-              milestones.
-            </p>
-            <div className="flex flex-wrap items-center gap-2 mb-3">
+            <fieldset disabled={loading} className="flex flex-wrap items-center gap-2">
+              <legend className="sr-only">Number of milestones</legend>
               {[1, 2, 3, 4].map((n) => (
                 <button
                   key={n}
                   type="button"
-                  disabled={loading}
                   onClick={() => setCount(n)}
                   aria-pressed={count === n}
-                  className={`w-11 h-11 rounded-lg border text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`h-12 w-12 rounded-md border font-mono text-lg font-bold tabular transition-colors ${
                     count === n
-                      ? "bg-blue-600 border-blue-600 text-white"
-                      : "bg-white border-gray-300 text-gray-800 hover:border-blue-500"
+                      ? "border-form bg-form text-white"
+                      : "border-rule-strong bg-sheet text-ink hover:border-form"
                   }`}
                 >
                   {n}
                 </button>
               ))}
-              <label className="flex items-center gap-2 text-sm text-gray-600 ml-1">
+              <label className="ml-2 flex items-center gap-2 text-sm text-ink-2">
                 or
                 <input
                   type="number"
                   min={MIN_MILESTONES}
                   max={MAX_MILESTONES}
-                  step={1}
-                  disabled={loading}
                   value={Number.isNaN(count) ? "" : count}
                   onChange={(e) => setCount(parseInt(e.target.value, 10))}
                   aria-label="Number of milestones"
-                  className="w-20 border border-gray-300 rounded-lg px-3 py-2 text-black"
+                  aria-invalid={!valid}
+                  className="field w-20 font-mono tabular"
                 />
               </label>
-            </div>
-            {!validCount && (
-              <p className="text-xs text-red-600 mb-3">
-                Enter a whole number from {MIN_MILESTONES} to {MAX_MILESTONES}.
-              </p>
+            </fieldset>
+            {!valid && (
+              <p className="mt-2 text-sm text-oxide">Enter a whole number from {MIN_MILESTONES} to {MAX_MILESTONES}.</p>
             )}
             {error && (
-              <div className="mb-3 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">
-                {error}
+              <div className="mt-4">
+                <ErrorNote>{error}</ErrorNote>
               </div>
             )}
-            <div className="flex items-center justify-between gap-3 pt-3">
-              <button
-                type="button"
-                onClick={() => setStep("choose")}
-                disabled={loading}
-                className="text-sm text-gray-600 hover:text-gray-900 cursor-pointer disabled:opacity-40"
-              >
-                ← Back
+            <div className="mt-6 flex items-center justify-between gap-3">
+              <button type="button" onClick={() => setStep("choose")} disabled={loading} className="btn-quiet">
+                <IconArrowLeft size={16} /> Back
               </button>
-              <button
-                type="submit"
-                disabled={!validCount || loading}
-                className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors cursor-pointer"
-              >
-                {loading ? "Building milestones..." : "Generate milestones"}
+              <button type="submit" disabled={!valid || loading} className="btn-primary">
+                {loading ? "Building the plan…" : `Build ${valid ? count : ""} milestone${count === 1 ? "" : "s"}`}
               </button>
             </div>
           </form>
@@ -171,384 +200,416 @@ function ApplyModeModal({
   );
 }
 
-export default function Home() {
-  const [loading, setLoading] = useState(false);
-  const [reply, setReply] = useState("");
-  const [modal, setmodal] = useState(false);
-  const [profiles, setProfiles] = useState<any[]>([]);
-  // State for split analysis & proposal
-  const [analysis, setAnalysis] = useState("");
-  const [proposal, setProposal] = useState("");
-  // State for highlighted analysis HTML
-  const [analysisHtml, setAnalysisHtml] = useState("");
+// ---------------------------------------------------------------------------
+// Input
+// ---------------------------------------------------------------------------
 
-  // Apply-mode flow (only used when the job is recommended)
-  const [recommended, setRecommended] = useState(false);
-  const [lastRequest, setLastRequest] = useState<{ profile: string; proposal: string } | null>(null);
+function ProfilePicker({
+  profiles,
+  value,
+  onChange,
+  disabled,
+}: {
+  profiles: ProfileOption[] | null;
+  value: string;
+  onChange: (name: string) => void;
+  disabled: boolean;
+}) {
+  if (profiles === null) {
+    return <div className="h-40 animate-pulse rounded-lg bg-rule-soft" aria-label="Loading profiles" />;
+  }
+  if (profiles.length === 0) {
+    return (
+      <div className="rounded-lg border border-dashed border-rule-strong p-5 text-sm text-ink-2">
+        No profiles yet. Proposals are written from a profile&apos;s bio and portfolio.{" "}
+        <Link href="/profiles" className="font-semibold text-form underline">
+          Add a profile
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <fieldset disabled={disabled} className="flex flex-col gap-2">
+      <legend className="field-label">Apply as</legend>
+      {profiles.map((p) => {
+        const on = p.name === value;
+        return (
+          <label
+            key={p.id}
+            className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 transition-colors ${
+              on ? "border-form bg-form-tint" : "border-rule bg-sheet hover:border-rule-strong"
+            }`}
+          >
+            <input
+              type="radio"
+              name="profile"
+              value={p.name}
+              checked={on}
+              onChange={() => onChange(p.name)}
+              className="sr-only"
+            />
+            <span
+              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+                on ? "border-form bg-form text-white" : "border-rule-strong"
+              }`}
+              aria-hidden="true"
+            >
+              {on && <IconCheck size={12} strokeWidth={3} />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-bold text-ink">{p.name}</span>
+              <span className="block truncate text-sm text-ink-2">{p.title}</span>
+            </span>
+            <span className="font-mono text-sm tabular text-ink-2">${p.hourlyRate}/hr</span>
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
+
+export default function AnalyzePage() {
+  const [profiles, setProfiles] = useState<ProfileOption[] | null>(null);
+  const [profileName, setProfileName] = useState("");
+  const [jobText, setJobText] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<Analysis | null>(null);
+  const [runId, setRunId] = useState(0);
+
   const [applyMode, setApplyMode] = useState<ApplyMode | null>(null);
-  const [modeModalOpen, setModeModalOpen] = useState(false);
+  const [dialog, setDialog] = useState<null | "choose" | "count">(null);
   const [milestoneLoading, setMilestoneLoading] = useState(false);
   const [milestoneError, setMilestoneError] = useState("");
-  const [milestonePlan, setMilestonePlan] = useState<MilestonePlan | null>(null);
-  const [milestoneProposal, setMilestoneProposal] = useState("");
-
-  // Questions found in the job post. Each flow returns its own answers, since
-  // e.g. "what's your timeline?" depends on the chosen format.
-  const [jobQuestions, setJobQuestions] = useState<string[]>([]);
-  const [screeningAnswers, setScreeningAnswers] = useState<ScreeningAnswer[]>([]);
-  const [milestoneJobQuestions, setMilestoneJobQuestions] = useState<string[]>([]);
-  const [milestoneScreening, setMilestoneScreening] = useState<ScreeningAnswer[]>([]);
-
-  // For "Proposal Sent" → CRM
-  const [matchScore, setMatchScore] = useState<number | null>(null);
-  const [jobTitle, setJobTitle] = useState("");
-  const [runId, setRunId] = useState(0); // resets the Proposal Sent panel per analysis
+  const [milestone, setMilestone] = useState<MilestoneResult | null>(null);
+  const [schedule, setSchedule] = useState("letter");
+  const [sentOpen, setSentOpen] = useState(false);
+  const sentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetch("/api/profile")
-      .then((res) => res.json())
+      .then((r) => r.json())
       .then((data) => {
-        if (Array.isArray(data)) setProfiles(data);
+        const list: ProfileOption[] = arr<ProfileOption>(data);
+        setProfiles(list);
+        let last = "";
+        try {
+          last = localStorage.getItem(PROFILE_KEY) ?? "";
+        } catch {}
+        setProfileName(list.find((p) => p.name === last)?.name ?? list[0]?.name ?? "");
       })
-      .catch((err) => console.error("Failed to load profiles:", err));
+      .catch(() => setProfiles([]));
   }, []);
 
-  const resetApplyFlow = () => {
-    setRecommended(false);
-    setApplyMode(null);
-    setModeModalOpen(false);
-    setMilestoneLoading(false);
-    setMilestoneError("");
-    setMilestonePlan(null);
-    setMilestoneProposal("");
-    setMilestoneJobQuestions([]);
-    setMilestoneScreening([]);
+  const chooseProfile = (name: string) => {
+    setProfileName(name);
+    try {
+      localStorage.setItem(PROFILE_KEY, name);
+    } catch {}
   };
 
-  const handleSubmit = async (e: any) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const profile = String(formData.get("profile") ?? "");
-    const proposalInput = String(formData.get("proposal") ?? "");
+  const reset = () => {
+    setResult(null);
+    setApplyMode(null);
+    setDialog(null);
+    setMilestone(null);
+    setMilestoneError("");
+    setSentOpen(false);
+    setSchedule("letter");
+  };
 
+  const analyze = async () => {
+    if (!profileName || !jobText.trim() || loading) return;
+    setLoading(true);
+    setError("");
     try {
-      setLoading(true);
-      setReply("");
-      setAnalysis("");
-      setProposal("");
-      setAnalysisHtml("");
-      setJobQuestions([]);
-      setScreeningAnswers([]);
-      resetApplyFlow();
-
       const response = await fetch("/api", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profile, proposal: proposalInput }),
+        body: JSON.stringify({ profile: profileName, proposal: jobText }),
       });
-
       const data = await response.json();
-
-      if (response.ok) {
-        const rawAnalysis = (data.analysis ?? "").trim();
-        const rawProposal = (data.proposal ?? "").trim();
-        // Highlight key sections in analysis
-        // Escape first: the analysis echoes the pasted job post, which could contain HTML.
-        const highlighted = escapeHtml(rawAnalysis)
-          .replace(/Match Score/gi, '<strong style="color:#d9534f">Match Score</strong>')
-          .replace(/Skills match/gi, '<strong style="color:#d9534f">Skills match</strong>')
-          .replace(/Relevant project experience/gi, '<strong style="color:#d9534f">Relevant project experience</strong>')
-          .replace(/Budget\/rate fit/gi, '<strong style="color:#d9534f">Budget/rate fit</strong>')
-          .replace(/Client quality/gi, '<strong style="color:#d9534f">Client quality</strong>')
-          .replace(/Red flags/gi, '<strong style="color:#d9534f">Red flags</strong>');
-        setAnalysis(rawAnalysis);
-        setAnalysisHtml(highlighted);
-        setProposal(rawProposal);
-        setJobQuestions(Array.isArray(data.jobQuestions) ? data.jobQuestions : []);
-        setScreeningAnswers(Array.isArray(data.screeningAnswers) ? data.screeningAnswers : []);
-        setLastRequest({ profile, proposal: proposalInput });
-        setMatchScore(typeof data.score === "number" ? data.score : null);
-        setJobTitle(
-          (typeof data.jobTitle === "string" && data.jobTitle.trim()) ||
-            proposalInput.split("\n").find((l) => l.trim())?.trim().slice(0, 120) ||
-            "",
-        );
-        setRunId((n) => n + 1);
-        const isRecommended = Boolean(data.recommended ?? rawProposal);
-        setRecommended(isRecommended);
-        // Only recommended jobs get the "By Project / By Milestone" popup.
-        setModeModalOpen(isRecommended);
-        setmodal(true);
-      } else {
-        const errMsg =
-          typeof data.error === "string"
-            ? data.error
-            : data.error?.message || JSON.stringify(data.error) || "API request failed";
-        throw new Error(errMsg);
+      if (!response.ok) {
+        throw new Error(typeof data.error === "string" ? data.error : "The analysis failed. Try again.");
       }
-    } catch (error: any) {
-      console.error(error);
-      setReply(error.message || "Something went wrong!");
-      setmodal(true);
+      reset();
+      const recommended = Boolean(data.recommended);
+      setResult({
+        profile: profiles?.find((p) => p.name === profileName) ?? null,
+        profileName,
+        jobText,
+        jobTitle:
+          (typeof data.jobTitle === "string" && data.jobTitle.trim()) ||
+          jobText.split("\n").find((l) => l.trim())?.trim().slice(0, 120) ||
+          "Untitled job",
+        analysis: data.analysis ?? "",
+        score: typeof data.score === "number" ? data.score : null,
+        recommended,
+        criteria: arr(data.criteria),
+        redFlags: arr(data.redFlags),
+        facts: arr(data.facts),
+        proposal: data.proposal ?? "",
+        jobQuestions: arr(data.jobQuestions),
+        screeningAnswers: arr(data.screeningAnswers),
+      });
+      setRunId((n) => n + 1);
+      // Only recommended jobs get the "By project / By milestone" popup.
+      if (recommended) setDialog("choose");
+      window.scrollTo({ top: 0 });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The analysis failed. Try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleGenerateMilestones = async (count: number) => {
-    if (!lastRequest) return;
+  const generateMilestones = async (count: number) => {
+    if (!result) return;
     setMilestoneLoading(true);
     setMilestoneError("");
     try {
       const response = await fetch("/api", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...lastRequest, mode: "milestone", milestoneCount: count }),
+        body: JSON.stringify({
+          profile: result.profileName,
+          proposal: result.jobText,
+          mode: "milestone",
+          milestoneCount: count,
+        }),
       });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(typeof data.error === "string" ? data.error : "Failed to build milestones");
+        throw new Error(typeof data.error === "string" ? data.error : "Could not build the milestones.");
       }
-      setMilestonePlan(data.plan);
-      setMilestoneProposal(data.proposal);
-      setMilestoneJobQuestions(Array.isArray(data.jobQuestions) ? data.jobQuestions : []);
-      setMilestoneScreening(Array.isArray(data.screeningAnswers) ? data.screeningAnswers : []);
+      setMilestone({
+        plan: data.plan,
+        proposal: data.proposal,
+        jobQuestions: arr(data.jobQuestions),
+        screeningAnswers: arr(data.screeningAnswers),
+      });
       setApplyMode("milestone");
-      setModeModalOpen(false);
-    } catch (error) {
-      setMilestoneError(error instanceof Error ? error.message : "Failed to build milestones");
+      setSchedule("milestones");
+      setSentOpen(false);
+      setDialog(null);
+    } catch (e) {
+      setMilestoneError(e instanceof Error ? e.message : "Could not build the milestones.");
     } finally {
       setMilestoneLoading(false);
     }
   };
 
-  const coverLetter = applyMode === "milestone" ? milestoneProposal : applyMode === "project" ? proposal : "";
-  const shownJobQuestions = applyMode === "milestone" ? milestoneJobQuestions : jobQuestions;
-  const shownScreening = applyMode === "milestone" ? milestoneScreening : screeningAnswers;
+  const chooseProject = () => {
+    setApplyMode("project");
+    setSchedule("letter");
+    setSentOpen(false);
+    setDialog(null);
+  };
+
+  const openSent = () => {
+    setSentOpen(true);
+    // Wait a frame so the form exists before scrolling it into view.
+    requestAnimationFrame(() => sentRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  };
+
+  // ----- Input -----
+  if (!result) {
+    const over = jobText.length > MAX_JOB_LENGTH;
+    return (
+      <>
+        <PageBar title="Analyze a job" />
+        <form
+          className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[320px_1fr]"
+          onSubmit={(e) => {
+            e.preventDefault();
+            analyze();
+          }}
+        >
+          <div className="flex flex-col gap-4">
+            <ProfilePicker profiles={profiles} value={profileName} onChange={chooseProfile} disabled={loading} />
+            <p className="text-sm leading-relaxed text-ink-3">
+              The job is scored against this profile. A proposal is written only when it scores 70 or more.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <label htmlFor="job" className="field-label">
+              Job post
+            </label>
+            <textarea
+              id="job"
+              value={jobText}
+              onChange={(e) => setJobText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                  e.preventDefault();
+                  analyze();
+                }
+              }}
+              disabled={loading}
+              required
+              aria-invalid={over}
+              aria-describedby="job-hint"
+              placeholder="Paste the whole Upwork post: description, skills, screening questions, client details and history."
+              className="field min-h-[min(56vh,520px)] resize-y px-4 py-3 text-[15px] leading-relaxed"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span id="job-hint" className={`font-mono text-xs tabular ${over ? "text-oxide" : "text-ink-3"}`}>
+                {jobText.length.toLocaleString()} / {MAX_JOB_LENGTH.toLocaleString()}
+              </span>
+              <div className="flex items-center gap-3">
+                <span className="hidden text-xs text-ink-3 sm:inline">Ctrl + Enter</span>
+                <button
+                  type="submit"
+                  disabled={loading || !profileName || !jobText.trim() || over}
+                  className="btn-primary px-5 py-2.5 text-[15px]"
+                >
+                  {loading ? "Reading the job…" : "Analyze job"}
+                </button>
+              </div>
+            </div>
+            {loading && (
+              <p className="text-sm text-ink-2" role="status">
+                Scoring the fit and drafting the letter. This usually takes 5 to 15 seconds.
+              </p>
+            )}
+            {error && <ErrorNote>{error}</ErrorNote>}
+          </div>
+        </form>
+      </>
+    );
+  }
+
+  // ----- Results -----
+  const coverLetter = applyMode === "milestone" ? milestone?.proposal ?? "" : applyMode === "project" ? result.proposal : "";
+  const jobQuestions = applyMode === "milestone" ? milestone?.jobQuestions ?? [] : result.jobQuestions;
+  const screeningAnswers = applyMode === "milestone" ? milestone?.screeningAnswers ?? [] : result.screeningAnswers;
+  const plan = applyMode === "milestone" ? milestone?.plan ?? null : null;
 
   return (
     <>
-      {!modal ? (
-        <div className="w-screen min-h-screen flex flex-col items-center justify-center bg-zinc-50 font-sans dark:bg-white pb-8 px-8">
-          <Image
-            loading="eager"
-            src="/SEGX-logo.png"
-            alt="Proposal Analysis and Proposal Writing Agent"
-            width={500}
-            height={200}
-            className="w-[300px] h-auto"
-          />
-          <div className="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-4 py-8">
-            <h1 className="text-2xl md:text-3xl font-bold text-blue-900">
-              Proposal Analysis & Writing Agent
-            </h1>
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/crm"
-                className="bg-white hover:bg-gray-100 text-blue-900 border border-gray-300 font-medium px-4 py-2 rounded-lg text-sm transition-colors shadow-xs"
-              >
-                Sent Proposals (CRM)
-              </Link>
-              <Link
-                href="/profiles"
-                className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg text-sm transition-colors shadow-xs"
-              >
-                Manage Profiles & Portfolios →
-              </Link>
+      <PageBar
+        title={result.jobTitle}
+        leading={
+          <button type="button" onClick={reset} className="btn-quiet -ml-2" aria-label="New job">
+            <IconArrowLeft size={18} />
+            <span className="hidden sm:inline">New job</span>
+          </button>
+        }
+      >
+        <span className="rounded-full border border-rule px-3 py-1 text-sm text-ink-2">
+          <b className="font-semibold text-ink">{result.profileName}</b>
+          {result.profile && <span className="font-mono tabular"> · ${result.profile.hourlyRate}/hr</span>}
+        </span>
+        {applyMode && coverLetter && (
+          <button type="button" onClick={openSent} className="btn-primary">
+            <IconSend size={16} /> Proposal sent
+          </button>
+        )}
+      </PageBar>
+
+      <div className="mx-auto grid max-w-[1320px] gap-6 px-4 py-6 sm:px-8 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-8">
+        <aside className="flex flex-col gap-4">
+          <section className="panel p-5 sm:p-6" aria-label="Verdict">
+            <VerdictPanel
+              key={runId}
+              score={result.score}
+              recommended={result.recommended}
+              criteria={result.criteria}
+              redFlags={result.redFlags}
+              facts={result.facts}
+            />
+          </section>
+          <details className="panel px-5 py-4 text-sm">
+            <summary className="cursor-pointer font-semibold text-ink">Full analysis</summary>
+            <div className="mt-3 max-h-[60vh] overflow-auto whitespace-pre-wrap leading-relaxed text-ink-2">
+              {result.analysis}
             </div>
-          </div>
+          </details>
+        </aside>
 
-          <form
-            onSubmit={handleSubmit}
-            method="POST"
-            className="w-full max-w-4xl border border-gray-300 rounded p-6 bg-white shadow-md"
-          >
-            <label htmlFor="profile" className="block text-black font-bold mb-2">
-              Select Profile:
-            </label>
-            <select
-              id="profile"
-              name="profile"
-              className="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-black bg-white"
-            >
-              {profiles.length > 0 ? (
-                profiles.map((p) => (
-                  <option key={p.id} value={p.name}>
-                    {p.name} - {p.title} (${p.hourlyRate}/hr)
-                  </option>
-                ))
-              ) : (
-                <>
-                  <option value="Md Shale Newaj">Md Shale Newaj</option>
-                  <option value="Rakibul Islam">Rakibul Islam</option>
-                  <option value="Irfanul Alam">Irfanul Alam</option>
-                </>
-              )}
-            </select>
-
-            <label htmlFor="proposal" className="block text-black font-bold mb-2">
-              Job Description or Proposal:
-            </label>
-            <textarea
-              id="proposal"
-              name="proposal"
-              rows={12}
-              required
-              placeholder="Paste Client Job Description or your drafted proposal here..."
-              className="w-full border border-gray-300 rounded px-3 py-2 mb-4 text-black"
-            ></textarea>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold py-2.5 px-6 rounded-lg transition-colors cursor-pointer"
-            >
-              {loading ? "Analyzing..." : "Analyze the Job"}
-            </button>
-          </form>
-        </div>
-      ) : (
-        <div className="w-screen min-h-screen flex flex-col items-center justify-center bg-zinc-50 font-sans dark:bg-white p-8">
-          <div className="w-full max-w-3xl bg-white border border-gray-300 rounded-xl p-8 shadow-lg">
-            <div className="flex items-center justify-between pb-4 border-b border-gray-200 mb-6">
-              <div className="flex items-center gap-3">
-                <h2 className="text-2xl font-bold text-blue-900">
-                  Proposal Analysis Results
-                </h2>
-                {!reply && analysis && (
-                  <span
-                    className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${
-                      recommended
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                        : "bg-red-50 text-red-700 border-red-200"
-                    }`}
-                  >
-                    {recommended ? "Recommended" : "Not recommended"}
-                  </span>
-                )}
-              </div>
-              <button
-                onClick={() => {
-                  resetApplyFlow();
-                  setmodal(false);
-                }}
-                className="bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer"
-              >
-                ← Analyze Another
+        <div className="flex min-w-0 flex-col gap-5">
+          {!result.recommended && (
+            <section className="panel p-6 sm:p-8">
+              <h2 className="text-xl font-bold text-ink">Not worth the connects</h2>
+              <p className="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-ink-2">
+                This job scored below 70 for {result.profileName}, so no proposal was written. The breakdown and red
+                flags on the left explain why.
+              </p>
+              <button type="button" onClick={reset} className="btn-primary mt-6">
+                Analyze another job
               </button>
-            </div>
+            </section>
+          )}
 
-            {reply && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">
-                {reply}
-              </div>
-            )}
+          {result.recommended && !applyMode && (
+            <section className="panel p-6">
+              <h2 className="text-lg font-bold text-ink">Choose how to bid</h2>
+              <p className="mb-5 mt-1 text-sm text-ink-2">The letter, milestones and screening answers appear here.</p>
+              <ModeOptions onProject={chooseProject} onMilestone={() => setDialog("count")} />
+            </section>
+          )}
 
-            {/* Analysis Section */}
-            {!reply && (
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 overflow-auto max-h-[40vh] text-black mb-4">
-                {analysisHtml ? (
-                  <div className="whitespace-pre-wrap font-sans text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: analysisHtml }} />
-                ) : (
-                  <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
-                    {(analysis || "(no analysis)")}
-                  </pre>
-                )}
-              </div>
-            )}
-
-            {/* Recommended but no format chosen yet (popup was dismissed) */}
-            {recommended && !applyMode && !modeModalOpen && (
-              <div className="flex items-center justify-between gap-3 bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-                <p className="text-sm text-blue-900">
-                  Choose how to apply to see the cover letter.
+          {applyMode && coverLetter && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[15px] text-ink-2">
+                  Bidding <b className="text-ink">{applyMode === "project" ? "by project" : "by milestone"}</b>
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setModeModalOpen(true)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg cursor-pointer"
-                >
-                  Choose format
-                </button>
-              </div>
-            )}
-
-            {applyMode && (
-              <div className="flex items-center justify-between gap-3 mb-3">
-                <h3 className="text-base font-bold text-gray-900">
-                  Cover letter ·{" "}
-                  <span className="font-semibold text-blue-700">
-                    {applyMode === "project" ? "By Project" : "By Milestone"}
-                  </span>
-                </h3>
                 <button
                   type="button"
                   onClick={() => {
                     setMilestoneError("");
-                    setModeModalOpen(true);
+                    setDialog("choose");
                   }}
-                  className="text-sm text-blue-700 hover:text-blue-900 font-semibold cursor-pointer"
+                  className="btn-quiet text-form"
                 >
                   Change format
                 </button>
               </div>
-            )}
-
-            {/* Proposal Copy Section */}
-            {coverLetter && (
-              <div className="relative mb-6">
-                <CopyButton text={coverLetter} className="absolute top-2 right-6" />
-                <pre className="whitespace-pre-wrap font-mono text-sm text-black bg-gray-100 border border-gray-300 rounded p-4 overflow-auto max-h-[40vh]">
-                  {coverLetter}
-                </pre>
-              </div>
-            )}
-
-            {coverLetter && (
-              <>
-                <JobQuestionsNote questions={shownJobQuestions} />
-                <ScreeningSection answers={shownScreening} />
-              </>
-            )}
-
-            {/* Milestones */}
-            {applyMode === "milestone" && milestonePlan && (
-              <MilestonePlanSection plan={milestonePlan} />
-            )}
-
-            {applyMode && coverLetter && lastRequest && (
+              <Schedules
+                schedules={buildSchedules({ coverLetter, jobQuestions, milestonePlan: plan, screeningAnswers })}
+                active={schedule}
+                onChange={setSchedule}
+              />
               <MarkSentPanel
                 key={`${runId}-${applyMode}`}
-                defaultTitle={jobTitle}
-                defaultUrl={findJobUrl(lastRequest.proposal)}
+                ref={sentRef}
+                open={sentOpen}
+                onOpenChange={setSentOpen}
+                defaultTitle={result.jobTitle}
+                defaultUrl={findJobUrl(result.jobText)}
                 payload={{
-                  profile: lastRequest.profile,
-                  jobText: lastRequest.proposal,
-                  analysis,
-                  matchScore,
+                  profile: result.profileName,
+                  jobText: result.jobText,
+                  analysis: result.analysis,
+                  matchScore: result.score,
+                  verdict: { criteria: result.criteria, redFlags: result.redFlags, facts: result.facts },
                   proposalType: applyMode === "milestone" ? "MILESTONE" : "PROJECT",
                   coverLetter,
-                  milestonePlan: applyMode === "milestone" ? milestonePlan : null,
-                  jobQuestions: shownJobQuestions,
-                  screeningAnswers: shownScreening,
+                  milestonePlan: plan,
+                  jobQuestions,
+                  screeningAnswers,
                 }}
               />
-            )}
-          </div>
-
-          {modeModalOpen && (
-            <ApplyModeModal
-              loading={milestoneLoading}
-              error={milestoneError}
-              onClose={() => setModeModalOpen(false)}
-              onChooseProject={() => {
-                setApplyMode("project");
-                setModeModalOpen(false);
-              }}
-              onGenerateMilestones={handleGenerateMilestones}
-            />
+            </>
           )}
         </div>
+      </div>
+
+      {dialog && (
+        <ApplyModeDialog
+          startOnCount={dialog === "count"}
+          loading={milestoneLoading}
+          error={milestoneError}
+          onClose={() => setDialog(null)}
+          onProject={chooseProject}
+          onGenerate={generateMilestones}
+        />
       )}
     </>
   );
