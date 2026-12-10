@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { IconAnalyze, IconProfiles, IconRegister } from "./icons";
 
 /** Fired by anything that adds or changes sent bids, so the rail count refreshes. */
@@ -20,7 +20,7 @@ const NAV = [
   },
 ] as const;
 
-function useSentCount(pathname: string) {
+function useSentCount(pathname: string | null) {
   const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
     const load = () =>
@@ -39,10 +39,89 @@ function useSentCount(pathname: string) {
   return count;
 }
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname() ?? "/";
-  const sentCount = useSentCount(pathname);
+type NavVariant = "rail" | "bar";
 
+/** The nav links; `pathname` null renders them with no active item. */
+function NavList({
+  variant,
+  pathname,
+  sentCount,
+}: {
+  variant: NavVariant;
+  pathname: string | null;
+  sentCount: number | null;
+}) {
+  if (variant === "bar") {
+    return (
+      <nav aria-label="Main" className="flex gap-1 overflow-x-auto bg-form px-2 py-1.5">
+        {NAV.map(({ href, label, match }) => {
+          const active = pathname !== null && match(pathname);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`whitespace-nowrap rounded px-3 py-1.5 text-sm font-semibold ${
+                active ? "bg-paper text-form" : "text-form-on"
+              }`}
+            >
+              {label}
+              {href === "/crm" && sentCount !== null && (
+                <span className="ml-1.5 font-mono text-xs tabular opacity-80">{sentCount}</span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+    );
+  }
+
+  return (
+    <nav aria-label="Main" className="flex flex-col gap-1 px-3 py-4">
+      {NAV.map(({ href, label, Icon, match }) => {
+        const active = pathname !== null && match(pathname);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={`group flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px] font-semibold transition-colors focus-visible:outline-form-on ${
+              active ? "bg-paper text-form" : "text-form-on hover:bg-white/10"
+            }`}
+          >
+            <Icon size={19} className={active ? "text-form" : "text-form-muted group-hover:text-form-on"} />
+            <span className="flex-1">{label}</span>
+            {href === "/crm" && sentCount !== null && (
+              <span className={`font-mono text-xs tabular ${active ? "text-form" : "text-form-muted"}`}>
+                {sentCount}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/**
+ * Reads the URL for the active item. With Cache Components the URL is only
+ * known at request time, so this must render inside <Suspense> (see Nav).
+ */
+function LiveNav({ variant }: { variant: NavVariant }) {
+  const pathname = usePathname();
+  const sentCount = useSentCount(pathname);
+  return <NavList variant={variant} pathname={pathname} sentCount={sentCount} />;
+}
+
+function Nav({ variant }: { variant: NavVariant }) {
+  return (
+    <Suspense fallback={<NavList variant={variant} pathname={null} sentCount={null} />}>
+      <LiveNav variant={variant} />
+    </Suspense>
+  );
+}
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen lg:pl-60">
       <a
@@ -68,33 +147,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           />
         </Link>
 
-        <nav aria-label="Main" className="flex flex-col gap-1 px-3 py-4">
-          {NAV.map(({ href, label, Icon, match }) => {
-            const active = match(pathname);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`group flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px] font-semibold transition-colors focus-visible:outline-form-on ${
-                  active
-                    ? "bg-paper text-form"
-                    : "text-form-on hover:bg-white/10"
-                }`}
-              >
-                <Icon size={19} className={active ? "text-form" : "text-form-muted group-hover:text-form-on"} />
-                <span className="flex-1">{label}</span>
-                {href === "/crm" && sentCount !== null && (
-                  <span
-                    className={`font-mono text-xs tabular ${active ? "text-form" : "text-form-muted"}`}
-                  >
-                    {sentCount}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
+        <Nav variant="rail" />
       </aside>
 
       {/* Narrow screens: letterhead bar + nav row */}
@@ -107,26 +160,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             Proposal Analysis &amp; Writing Agent
           </span>
         </div>
-        <nav aria-label="Main" className="flex gap-1 overflow-x-auto bg-form px-2 py-1.5">
-          {NAV.map(({ href, label, match }) => {
-            const active = match(pathname);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`whitespace-nowrap rounded px-3 py-1.5 text-sm font-semibold ${
-                  active ? "bg-paper text-form" : "text-form-on"
-                }`}
-              >
-                {label}
-                {href === "/crm" && sentCount !== null && (
-                  <span className="ml-1.5 font-mono text-xs tabular opacity-80">{sentCount}</span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
+        <Nav variant="bar" />
       </header>
 
       <main id="main" tabIndex={-1} className="outline-none">
