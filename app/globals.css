@@ -2,20 +2,129 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-feature-settings: "ss01" on;
+  }
+
+  /* Browser surfaces carry the palette too. */
+  ::selection {
+    background: #d9c38f;
+    color: #1e2433;
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: #1f5c4a;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1f5c4a;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #a9ac9f transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #c3c6ba;
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #a9ac9f;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Field label: small, set in ink, never an eyebrow above a heading. */
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+
+  .field-hint {
+    @apply mt-1 text-xs text-ink-3;
+  }
+
+  .field {
+    @apply block w-full rounded-md border border-rule-strong bg-sheet px-3 py-2 text-[15px] text-ink placeholder:text-ink-3 transition-colors;
+  }
+
+  .field:hover {
+    @apply border-ink-3;
+  }
+
+  .field:focus {
+    @apply border-form outline-none ring-2 ring-form/25;
+  }
+
+  .field[aria-invalid="true"] {
+    @apply border-oxide ring-oxide/20;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .btn-primary {
+    @apply btn bg-form text-white hover:bg-form-dark;
+  }
+
+  .btn-secondary {
+    @apply btn border border-rule-strong bg-sheet text-ink hover:border-ink-3 hover:bg-paper;
+  }
+
+  .btn-quiet {
+    @apply btn px-2.5 text-ink-2 hover:bg-ink/5 hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply btn border border-oxide/40 bg-sheet text-oxide hover:bg-oxide-tint;
+  }
+
+  .btn-sm {
+    @apply px-2.5 py-1 text-xs;
+  }
+
+  .panel {
+    @apply rounded-lg border border-rule bg-sheet;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }

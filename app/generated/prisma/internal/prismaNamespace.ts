@@ -399,7 +399,9 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   User: 'User',
   ProfileDetails: 'ProfileDetails',
-  Portfolio: 'Portfolio'
+  Portfolio: 'Portfolio',
+  SentProposal: 'SentProposal',
+  ProposalStatusChange: 'ProposalStatusChange'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -415,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "profileDetails" | "portfolio"
+    modelProps: "user" | "profileDetails" | "portfolio" | "sentProposal" | "proposalStatusChange"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -641,6 +643,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SentProposal: {
+      payload: Prisma.$SentProposalPayload<ExtArgs>
+      fields: Prisma.SentProposalFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SentProposalFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentProposalPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SentProposalFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentProposalPayload>
+        }
+        findFirst: {
+          args: Prisma.SentProposalFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentProposalPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SentProposalFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentProposalPayload>
+        }
+        findMany: {
+          args: Prisma.SentProposalFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentProposalPayload>[]
+        }
+        create: {
+          args: Prisma.SentProposalCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentProposalPayload>
+        }
+        createMany: {
+          args: Prisma.SentProposalCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SentProposalCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentProposalPayload>[]
+        }
+        delete: {
+          args: Prisma.SentProposalDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentProposalPayload>
+        }
+        update: {
+          args: Prisma.SentProposalUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentProposalPayload>
+        }
+        deleteMany: {
+          args: Prisma.SentProposalDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SentProposalUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SentProposalUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentProposalPayload>[]
+        }
+        upsert: {
+          args: Prisma.SentProposalUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentProposalPayload>
+        }
+        aggregate: {
+          args: Prisma.SentProposalAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSentProposal>
+        }
+        groupBy: {
+          args: Prisma.SentProposalGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SentProposalGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SentProposalCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SentProposalCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProposalStatusChange: {
+      payload: Prisma.$ProposalStatusChangePayload<ExtArgs>
+      fields: Prisma.ProposalStatusChangeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProposalStatusChangeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProposalStatusChangePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProposalStatusChangeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProposalStatusChangePayload>
+        }
+        findFirst: {
+          args: Prisma.ProposalStatusChangeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProposalStatusChangePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProposalStatusChangeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProposalStatusChangePayload>
+        }
+        findMany: {
+          args: Prisma.ProposalStatusChangeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProposalStatusChangePayload>[]
+        }
+        create: {
+          args: Prisma.ProposalStatusChangeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProposalStatusChangePayload>
+        }
+        createMany: {
+          args: Prisma.ProposalStatusChangeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProposalStatusChangeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProposalStatusChangePayload>[]
+        }
+        delete: {
+          args: Prisma.ProposalStatusChangeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProposalStatusChangePayload>
+        }
+        update: {
+          args: Prisma.ProposalStatusChangeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProposalStatusChangePayload>
+        }
+        deleteMany: {
+          args: Prisma.ProposalStatusChangeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProposalStatusChangeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProposalStatusChangeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProposalStatusChangePayload>[]
+        }
+        upsert: {
+          args: Prisma.ProposalStatusChangeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProposalStatusChangePayload>
+        }
+        aggregate: {
+          args: Prisma.ProposalStatusChangeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProposalStatusChange>
+        }
+        groupBy: {
+          args: Prisma.ProposalStatusChangeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProposalStatusChangeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProposalStatusChangeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProposalStatusChangeCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -698,6 +848,8 @@ export const ProfileDetailsScalarFieldEnum = {
   title: 'title',
   description: 'description',
   hourlyRate: 'hourlyRate',
+  githubUrl: 'githubUrl',
+  portfolioUrl: 'portfolioUrl',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -718,6 +870,48 @@ export const PortfolioScalarFieldEnum = {
 export type PortfolioScalarFieldEnum = (typeof PortfolioScalarFieldEnum)[keyof typeof PortfolioScalarFieldEnum]
 
 
+export const SentProposalScalarFieldEnum = {
+  id: 'id',
+  refNumber: 'refNumber',
+  profileId: 'profileId',
+  profileName: 'profileName',
+  jobTitle: 'jobTitle',
+  jobUrl: 'jobUrl',
+  jobText: 'jobText',
+  jobUrlKey: 'jobUrlKey',
+  jobTextHash: 'jobTextHash',
+  analysis: 'analysis',
+  matchScore: 'matchScore',
+  verdict: 'verdict',
+  proposalType: 'proposalType',
+  coverLetter: 'coverLetter',
+  milestonePlan: 'milestonePlan',
+  jobQuestions: 'jobQuestions',
+  screeningAnswers: 'screeningAnswers',
+  sentBy: 'sentBy',
+  sentAt: 'sentAt',
+  status: 'status',
+  statusChangedAt: 'statusChangedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SentProposalScalarFieldEnum = (typeof SentProposalScalarFieldEnum)[keyof typeof SentProposalScalarFieldEnum]
+
+
+export const ProposalStatusChangeScalarFieldEnum = {
+  id: 'id',
+  proposalId: 'proposalId',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  changedBy: 'changedBy',
+  note: 'note',
+  changedAt: 'changedAt'
+} as const
+
+export type ProposalStatusChangeScalarFieldEnum = (typeof ProposalStatusChangeScalarFieldEnum)[keyof typeof ProposalStatusChangeScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -726,12 +920,37 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -793,6 +1012,48 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'ProposalType'
+ */
+export type EnumProposalTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProposalType'>
+    
+
+
+/**
+ * Reference to a field of type 'ProposalType[]'
+ */
+export type ListEnumProposalTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProposalType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ProposalStatus'
+ */
+export type EnumProposalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProposalStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ProposalStatus[]'
+ */
+export type ListEnumProposalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProposalStatus[]'>
     
 
 /**
@@ -949,6 +1210,8 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   profileDetails?: Prisma.ProfileDetailsOmit
   portfolio?: Prisma.PortfolioOmit
+  sentProposal?: Prisma.SentProposalOmit
+  proposalStatusChange?: Prisma.ProposalStatusChangeOmit
 }
 
 /* Types for Logging */

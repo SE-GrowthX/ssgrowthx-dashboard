@@ -56,3 +56,13 @@ export type ProfileDetails = Prisma.ProfileDetailsModel
  * 
  */
 export type Portfolio = Prisma.PortfolioModel
+/**
+ * Model SentProposal
+ * 
+ */
+export type SentProposal = Prisma.SentProposalModel
+/**
+ * Model ProposalStatusChange
+ * 
+ */
+export type ProposalStatusChange = Prisma.ProposalStatusChangeModel

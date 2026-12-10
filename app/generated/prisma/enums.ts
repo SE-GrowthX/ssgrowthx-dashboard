@@ -9,7 +9,22 @@
 * 🟢 You can import this file directly.
 */
 
+export const ProposalStatus = {
+  SENT: 'SENT',
+  VIEWED: 'VIEWED',
+  REPLIED: 'REPLIED',
+  INTERVIEW: 'INTERVIEW',
+  HIRED: 'HIRED',
+  NOT_HIRED: 'NOT_HIRED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type ProposalStatus = (typeof ProposalStatus)[keyof typeof ProposalStatus]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const ProposalType = {
+  PROJECT: 'PROJECT',
+  MILESTONE: 'MILESTONE'
+} as const
+
+export type ProposalType = (typeof ProposalType)[keyof typeof ProposalType]

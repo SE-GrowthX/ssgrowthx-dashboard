@@ -18,6 +18,8 @@ interface Profile {
   title: string;
   description: string;
   hourlyRate: number;
+  githubUrl?: string | null;
+  portfolioUrl?: string | null;
   portfolios: PortfolioItem[];
   createdAt?: string;
   updatedAt?: string;
@@ -39,6 +41,8 @@ export default function ProfileDetailClient({ id }: { id: string }) {
     title: "",
     description: "",
     hourlyRate: "",
+    githubUrl: "",
+    portfolioUrl: "",
   });
 
   // Modal for adding a portfolio item
@@ -83,6 +87,8 @@ export default function ProfileDetailClient({ id }: { id: string }) {
       description: profile.description || "",
       hourlyRate:
         profile.hourlyRate !== undefined ? profile.hourlyRate.toString() : "",
+      githubUrl: profile.githubUrl || "",
+      portfolioUrl: profile.portfolioUrl || "",
     });
     setEditError(null);
     setIsEditModalOpen(true);
@@ -110,6 +116,8 @@ export default function ProfileDetailClient({ id }: { id: string }) {
           title: editFormData.title.trim(),
           description: editFormData.description.trim(),
           hourlyRate: parseFloat(editFormData.hourlyRate),
+          githubUrl: editFormData.githubUrl.trim() || null,
+          portfolioUrl: editFormData.portfolioUrl.trim() || null,
         }),
       });
 
@@ -305,6 +313,32 @@ export default function ProfileDetailClient({ id }: { id: string }) {
                   {profile.description}
                 </p>
               </div>
+
+              {/* Links */}
+              {(profile.githubUrl || profile.portfolioUrl) && (
+                <div className="pt-6 flex flex-wrap gap-3">
+                  {profile.githubUrl && (
+                    <a
+                      href={profile.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-800 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors"
+                    >
+                      GitHub ↗
+                    </a>
+                  )}
+                  {profile.portfolioUrl && (
+                    <a
+                      href={profile.portfolioUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"
+                    >
+                      Portfolio ↗
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Portfolios Section */}
@@ -481,6 +515,37 @@ export default function ProfileDetailClient({ id }: { id: string }) {
                   onChange={handleEditInputChange}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
                 ></textarea>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                    GitHub URL
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="url"
+                    name="githubUrl"
+                    placeholder="e.g. https://github.com/username"
+                    value={editFormData.githubUrl}
+                    onChange={handleEditInputChange}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                    Portfolio URL
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="url"
+                    name="portfolioUrl"
+                    placeholder="e.g. https://yourportfolio.com"
+                    value={editFormData.portfolioUrl}
+                    onChange={handleEditInputChange}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                  />
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
