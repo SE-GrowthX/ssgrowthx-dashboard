@@ -14,8 +14,8 @@ export default function ProfileDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-          <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+        <div className="px-8 py-6" aria-hidden="true">
+          <div className="h-8 w-80 animate-pulse rounded bg-rule-soft" />
         </div>
       }
     >

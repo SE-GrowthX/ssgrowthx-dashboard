@@ -1,15 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { PageBar } from "@/app/components/AppShell";
+import { ErrorNote } from "@/app/components/proposalParts";
+import {
+  IconArrowLeft,
+  IconEdit,
+  IconExternal,
+  IconGithub,
+  IconGlobe,
+  IconPlus,
+  IconTrash,
+} from "@/app/components/icons";
+import { initials } from "@/app/lib/initials";
 
 interface PortfolioItem {
   id: string;
   title: string;
   description: string;
   url: string;
-  createdAt?: string;
 }
 
 interface Profile {
@@ -21,310 +31,370 @@ interface Profile {
   githubUrl?: string | null;
   portfolioUrl?: string | null;
   portfolios: PortfolioItem[];
-  createdAt?: string;
-  updatedAt?: string;
 }
 
-export default function ProfileDetailClient({ id }: { id: string }) {
-  const router = useRouter();
+const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+// ---------------------------------------------------------------------------
+// Edit profile (inline, replaces the summary while open)
+// ---------------------------------------------------------------------------
 
-  // Modal for editing the profile
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [editSubmitting, setEditSubmitting] = useState(false);
-  const [editError, setEditError] = useState<string | null>(null);
-  const [editFormData, setEditFormData] = useState({
-    name: "",
-    title: "",
-    description: "",
-    hourlyRate: "",
-    githubUrl: "",
-    portfolioUrl: "",
+function EditProfileForm({
+  profile,
+  onSaved,
+  onCancel,
+}: {
+  profile: Profile;
+  onSaved: (p: Profile) => void;
+  onCancel: () => void;
+}) {
+  const [form, setForm] = useState({
+    name: profile.name,
+    title: profile.title,
+    hourlyRate: String(profile.hourlyRate),
+    description: profile.description,
+    githubUrl: profile.githubUrl ?? "",
+    portfolioUrl: profile.portfolioUrl ?? "",
   });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [key]: e.target.value }));
 
-  // Modal for adding a portfolio item
-  const [isPortfolioModalOpen, setIsPortfolioModalOpen] = useState(false);
-  const [portfolioSubmitting, setPortfolioSubmitting] = useState(false);
-  const [portfolioError, setPortfolioError] = useState<string | null>(null);
-  const [portfolioData, setPortfolioData] = useState({
-    title: "",
-    description: "",
-    url: "",
-  });
-
-  const fetchProfile = async () => {
-    if (!id) return;
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await fetch(`/api/profile/${id}`);
-      if (!res.ok) {
-        if (res.status === 404) throw new Error("Profile not found");
-        throw new Error("Failed to load profile");
-      }
-      const data = await res.json();
-      setProfile(data);
-    } catch (err: any) {
-      console.error(err);
-      setError(err.message || "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchProfile();
-  }, [id]);
-
-  const handleOpenEditModal = () => {
-    if (!profile) return;
-    setEditFormData({
-      name: profile.name || "",
-      title: profile.title || "",
-      description: profile.description || "",
-      hourlyRate:
-        profile.hourlyRate !== undefined ? profile.hourlyRate.toString() : "",
-      githubUrl: profile.githubUrl || "",
-      portfolioUrl: profile.portfolioUrl || "",
-    });
-    setEditError(null);
-    setIsEditModalOpen(true);
-  };
-
-  const handleEditInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    const { name, value } = e.target;
-    setEditFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleUpdateProfile = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!profile) return;
-    setEditSubmitting(true);
-    setEditError(null);
-
+    setSaving(true);
+    setError("");
     try {
       const res = await fetch(`/api/profile/${profile.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: editFormData.name.trim(),
-          title: editFormData.title.trim(),
-          description: editFormData.description.trim(),
-          hourlyRate: parseFloat(editFormData.hourlyRate),
-          githubUrl: editFormData.githubUrl.trim() || null,
-          portfolioUrl: editFormData.portfolioUrl.trim() || null,
+          name: form.name.trim(),
+          title: form.title.trim(),
+          description: form.description.trim(),
+          hourlyRate: parseFloat(form.hourlyRate),
+          githubUrl: form.githubUrl.trim() || null,
+          portfolioUrl: form.portfolioUrl.trim() || null,
         }),
       });
-
-      const result = await res.json();
-
-      if (!res.ok) {
-        throw new Error(result.error || "Failed to update profile");
-      }
-
-      setProfile(result);
-      setIsEditModalOpen(false);
-    } catch (err: any) {
-      setEditError(err.message || "Failed to update profile");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not save the profile.");
+      onSaved(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save the profile.");
     } finally {
-      setEditSubmitting(false);
+      setSaving(false);
     }
   };
 
-  const handleAddPortfolio = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!profile) return;
-    setPortfolioSubmitting(true);
-    setPortfolioError(null);
+  return (
+    <form onSubmit={submit} className="panel animate-sheet-in shadow-sheet">
+      <div className="border-b border-rule-soft px-5 py-4 sm:px-6">
+        <h2 className="text-base font-bold text-ink">Edit profile</h2>
+      </div>
+      <div className="grid gap-5 px-5 py-5 sm:grid-cols-2 sm:px-6">
+        <label>
+          <span className="field-label">Full name</span>
+          <input className="field" required value={form.name} onChange={set("name")} />
+        </label>
+        <label>
+          <span className="field-label">Professional title</span>
+          <input className="field" required value={form.title} onChange={set("title")} />
+        </label>
+        <label>
+          <span className="field-label">Hourly rate (USD)</span>
+          <input
+            className="field font-mono tabular"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+            value={form.hourlyRate}
+            onChange={set("hourlyRate")}
+          />
+        </label>
+        <div className="hidden sm:block" />
+        <label className="sm:col-span-2">
+          <span className="field-label">Bio</span>
+          <textarea className="field min-h-36 leading-relaxed" required value={form.description} onChange={set("description")} />
+        </label>
+        <label>
+          <span className="field-label">GitHub URL</span>
+          <input className="field" inputMode="url" value={form.githubUrl} onChange={set("githubUrl")} placeholder="github.com/username" />
+        </label>
+        <label>
+          <span className="field-label">Portfolio URL</span>
+          <input className="field" inputMode="url" value={form.portfolioUrl} onChange={set("portfolioUrl")} placeholder="yourportfolio.com" />
+        </label>
+        {error && (
+          <div className="sm:col-span-2">
+            <ErrorNote>{error}</ErrorNote>
+          </div>
+        )}
+      </div>
+      <div className="flex justify-end gap-2 border-t border-rule-soft px-5 py-4 sm:px-6">
+        <button type="button" onClick={onCancel} className="btn-secondary">
+          Cancel
+        </button>
+        <button type="submit" disabled={saving} className="btn-primary">
+          {saving ? "Saving…" : "Save changes"}
+        </button>
+      </div>
+    </form>
+  );
+}
 
+// ---------------------------------------------------------------------------
+// Projects
+// ---------------------------------------------------------------------------
+
+function AddProjectForm({
+  profileId,
+  onAdded,
+  onCancel,
+}: {
+  profileId: string;
+  onAdded: (p: PortfolioItem) => void;
+  onCancel: () => void;
+}) {
+  const [form, setForm] = useState({ title: "", description: "", url: "" });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
     try {
       const res = await fetch("/api/portfolio", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          profileId: profile.id,
-          title: portfolioData.title.trim(),
-          description: portfolioData.description.trim(),
-          url: portfolioData.url.trim(),
+          profileId,
+          title: form.title.trim(),
+          description: form.description.trim(),
+          url: form.url.trim(),
         }),
       });
-
-      const result = await res.json();
-
-      if (!res.ok) {
-        throw new Error(result.error || "Failed to add portfolio");
-      }
-
-      // Append new portfolio item
-      setProfile((prev) =>
-        prev
-          ? {
-              ...prev,
-              portfolios: [result, ...(prev.portfolios || [])],
-            }
-          : prev,
-      );
-
-      setIsPortfolioModalOpen(false);
-      setPortfolioData({ title: "", description: "", url: "" });
-    } catch (err: any) {
-      setPortfolioError(err.message || "Failed to add portfolio");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not add the project.");
+      onAdded(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not add the project.");
     } finally {
-      setPortfolioSubmitting(false);
+      setSaving(false);
     }
-  };
-
-  const handleDeletePortfolio = async (portfolioId: string) => {
-    if (!confirm("Are you sure you want to delete this portfolio project?"))
-      return;
-
-    try {
-      const res = await fetch(`/api/portfolio/${portfolioId}`, {
-        method: "DELETE",
-      });
-
-      if (!res.ok) throw new Error("Failed to delete portfolio");
-
-      setProfile((prev) =>
-        prev
-          ? {
-              ...prev,
-              portfolios: prev.portfolios.filter((p) => p.id !== portfolioId),
-            }
-          : prev,
-      );
-    } catch (err: any) {
-      alert(err.message || "Could not delete portfolio");
-    }
-  };
-
-  const getInitials = (name: string) => {
-    if (!name) return "P";
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .filter(Boolean)
-      .slice(0, 2)
-      .join("")
-      .toUpperCase();
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 pb-16">
-      {/* Header bar */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4 shadow-xs sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <Link
-            href="/profiles"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-800 transition-colors"
-          >
-            ← Back to All Profiles
-          </Link>
-
-          <Link
-            href="/"
-            className="text-xs text-gray-500 hover:text-gray-700 transition-colors"
-          >
-            Proposal Bot Home
-          </Link>
+    <form onSubmit={submit} className="animate-sheet-in border-b border-rule-soft bg-paper px-5 py-5 sm:px-6">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label>
+          <span className="field-label">Project title</span>
+          <input className="field" required autoFocus value={form.title} onChange={set("title")} placeholder="AI-powered SaaS tool" />
+        </label>
+        <label>
+          <span className="field-label">Link</span>
+          <input className="field" type="url" required value={form.url} onChange={set("url")} placeholder="https://…" />
+        </label>
+        <label className="sm:col-span-2">
+          <span className="field-label">What was built</span>
+          <textarea
+            className="field min-h-20 leading-relaxed"
+            required
+            value={form.description}
+            onChange={set("description")}
+            placeholder="What it does, the stack, and one result worth quoting."
+          />
+        </label>
+      </div>
+      {error && (
+        <div className="mt-4">
+          <ErrorNote>{error}</ErrorNote>
         </div>
-      </header>
+      )}
+      <div className="mt-4 flex justify-end gap-2">
+        <button type="button" onClick={onCancel} className="btn-secondary">
+          Cancel
+        </button>
+        <button type="submit" disabled={saving} className="btn-primary">
+          {saving ? "Adding…" : "Add project"}
+        </button>
+      </div>
+    </form>
+  );
+}
 
-      <main className="max-w-5xl mx-auto px-4 md:px-6 pt-8">
-        {/* Loading state */}
-        {loading && (
-          <div className="flex flex-col items-center justify-center py-24">
-            <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-            <p className="mt-4 text-gray-500 font-medium">Loading profile...</p>
-          </div>
-        )}
+function ProjectRow({ item, onDeleted }: { item: PortfolioItem; onDeleted: (id: string) => void }) {
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
 
-        {/* Error state */}
-        {!loading && error && (
-          <div className="text-center py-20 bg-white rounded-2xl border border-red-200 p-8 max-w-md mx-auto shadow-sm">
-            <div className="text-red-500 text-3xl mb-3">⚠️</div>
-            <h2 className="text-xl font-bold text-gray-800 mb-2">
-              Profile Not Found
-            </h2>
-            <p className="text-gray-600 text-sm mb-6">{error}</p>
-            <button
-              onClick={() => router.push("/profiles")}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors cursor-pointer"
-            >
-              Back to Profiles
+  const remove = async () => {
+    setDeleting(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/portfolio/${item.id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Could not delete the project.");
+      onDeleted(item.id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not delete the project.");
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <li className="px-5 py-4 sm:px-6">
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[15px] font-bold text-ink">{item.title}</h3>
+          <p className="mt-1 max-w-[72ch] text-sm leading-relaxed text-ink-2">{item.description}</p>
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex max-w-full items-center gap-1 text-sm font-semibold text-form hover:underline"
+          >
+            <span className="truncate">{displayUrl(item.url)}</span>
+            <IconExternal size={14} className="shrink-0" />
+          </a>
+        </div>
+        {confirming ? (
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-ink-2">Delete this project?</span>
+            <button type="button" onClick={remove} disabled={deleting} className="btn-danger btn-sm">
+              {deleting ? "Deleting…" : "Delete"}
+            </button>
+            <button type="button" onClick={() => setConfirming(false)} className="btn-secondary btn-sm">
+              Keep
             </button>
           </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirming(true)}
+            className="btn-quiet btn-sm text-ink-3 hover:text-oxide"
+            aria-label={`Delete ${item.title}`}
+          >
+            <IconTrash size={16} />
+          </button>
         )}
+      </div>
+      {error && (
+        <div className="mt-3">
+          <ErrorNote>{error}</ErrorNote>
+        </div>
+      )}
+    </li>
+  );
+}
 
-        {/* Profile Details Content */}
-        {!loading && profile && (
-          <div className="space-y-8 animate-in fade-in duration-200">
-            {/* Top Profile Card */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 shadow-sm">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-gray-100">
-                <div className="flex items-center gap-5">
-                  <div className="w-20 h-20 rounded-2xl bg-blue-600 text-white font-extrabold text-2xl flex items-center justify-center shadow-md">
-                    {getInitials(profile.name)}
-                  </div>
-                  <div>
-                    <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900">
-                      {profile.name}
-                    </h1>
-                    <p className="text-blue-600 font-semibold text-base mt-1">
-                      {profile.title}
-                    </p>
-                  </div>
-                </div>
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
 
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-center">
-                    <span className="block text-xs uppercase tracking-wider text-emerald-600 font-semibold">
-                      Hourly Rate
-                    </span>
-                    <span className="text-xl font-bold text-emerald-700">
-                      ${profile.hourlyRate}
-                      <span className="text-sm font-normal text-emerald-600">
-                        /hr
-                      </span>
-                    </span>
-                  </div>
+export default function ProfileDetailClient({ id }: { id: string }) {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [error, setError] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [adding, setAdding] = useState(false);
 
-                  {/* Update Profile Button */}
-                  <button
-                    onClick={handleOpenEditModal}
-                    className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm hover:shadow-md transition-all flex items-center gap-2 cursor-pointer"
-                  >
-                    <span>✏️</span> Update Profile
-                  </button>
-                </div>
-              </div>
+  useEffect(() => {
+    fetch(`/api/profile/${encodeURIComponent(id)}`)
+      .then(async (r) => {
+        if (!r.ok) throw new Error(r.status === 404 ? "This profile doesn’t exist or was removed." : "Could not load the profile.");
+        setProfile(await r.json());
+      })
+      .catch((e) => setError(e.message || "Could not load the profile."));
+  }, [id]);
 
-              {/* Bio / Description */}
-              <div className="pt-6">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
-                  About & Background
-                </h3>
-                <p className="text-gray-700 text-base leading-relaxed whitespace-pre-line">
-                  {profile.description}
-                </p>
-              </div>
+  const back = (
+    <Link href="/profiles" className="btn-quiet -ml-2" aria-label="All profiles">
+      <IconArrowLeft size={18} />
+      <span className="hidden sm:inline">Profiles</span>
+    </Link>
+  );
 
-              {/* Links */}
-              {(profile.githubUrl || profile.portfolioUrl) && (
-                <div className="pt-6 flex flex-wrap gap-3">
+  if (error) {
+    return (
+      <>
+        <PageBar title="Profile not found" leading={back} />
+        <div className="mx-auto max-w-xl px-4 py-12 sm:px-8">
+          <ErrorNote>{error}</ErrorNote>
+        </div>
+      </>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <>
+        <PageBar title="Loading profile…" leading={back} />
+        <div className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-8" aria-hidden="true">
+          <div className="h-48 animate-pulse rounded-lg bg-rule-soft" />
+          <div className="h-64 animate-pulse rounded-lg bg-rule-soft" />
+        </div>
+      </>
+    );
+  }
+
+  const projects = profile.portfolios ?? [];
+
+  return (
+    <>
+      <PageBar title={profile.name} leading={back}>
+        {!editing && (
+          <button type="button" onClick={() => setEditing(true)} className="btn-secondary">
+            <IconEdit size={16} /> Edit profile
+          </button>
+        )}
+        <Link
+          href="/"
+          className="btn-primary"
+          onClick={() => {
+            try {
+              localStorage.setItem("proposal-bot:last-profile", profile.name);
+            } catch {}
+          }}
+        >
+          Analyze a job as {profile.name.split(" ")[0]}
+        </Link>
+      </PageBar>
+
+      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-8">
+        {editing ? (
+          <EditProfileForm
+            profile={profile}
+            onCancel={() => setEditing(false)}
+            onSaved={(p) => {
+              setProfile((prev) => (prev ? { ...prev, ...p, portfolios: p.portfolios ?? prev.portfolios } : p));
+              setEditing(false);
+            }}
+          />
+        ) : (
+          <section className="panel p-5 sm:p-6" aria-label="Profile summary">
+            <div className="flex flex-wrap items-start gap-5">
+              <span
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-form text-xl font-bold text-white"
+                aria-hidden="true"
+              >
+                {initials(profile.name)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-lg font-bold text-ink">{profile.title}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                  <span className="font-mono font-bold tabular text-ink">${profile.hourlyRate}/hr</span>
                   {profile.githubUrl && (
                     <a
                       href={profile.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-800 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors"
+                      className="inline-flex items-center gap-1.5 font-semibold text-form hover:underline"
                     >
-                      GitHub ↗
+                      <IconGithub size={16} /> {displayUrl(profile.githubUrl)}
                     </a>
                   )}
                   {profile.portfolioUrl && (
@@ -332,337 +402,77 @@ export default function ProfileDetailClient({ id }: { id: string }) {
                       href={profile.portfolioUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"
+                      className="inline-flex items-center gap-1.5 font-semibold text-form hover:underline"
                     >
-                      Portfolio ↗
+                      <IconGlobe size={16} /> {displayUrl(profile.portfolioUrl)}
                     </a>
                   )}
+                  {!profile.githubUrl && !profile.portfolioUrl && (
+                    <button type="button" onClick={() => setEditing(true)} className="font-semibold text-form hover:underline">
+                      Add GitHub or portfolio link
+                    </button>
+                  )}
                 </div>
-              )}
-            </div>
-
-            {/* Portfolios Section */}
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h2 className="text-xl font-bold text-gray-900">
-                    Portfolios & Case Studies
-                  </h2>
-                  <p className="text-sm text-gray-500">
-                    {profile.portfolios?.length || 0} project
-                    {(profile.portfolios?.length || 0) === 1 ? "" : "s"} linked
-                    to this profile
-                  </p>
-                </div>
-
-                <button
-                  onClick={() => {
-                    setPortfolioError(null);
-                    setIsPortfolioModalOpen(true);
-                  }}
-                  className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm hover:shadow-md transition-all flex items-center gap-2 cursor-pointer"
-                >
-                  <span>+</span> Add Portfolio
-                </button>
               </div>
-
-              {/* Portfolio Grid */}
-              {!profile.portfolios || profile.portfolios.length === 0 ? (
-                <div className="bg-white border border-dashed border-gray-300 rounded-2xl p-10 text-center">
-                  <div className="w-12 h-12 bg-gray-100 text-gray-400 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
-                    📁
-                  </div>
-                  <h3 className="text-base font-bold text-gray-800 mb-1">
-                    No Portfolios Yet
-                  </h3>
-                  <p className="text-gray-500 text-sm mb-4">
-                    Showcase previous work and links by adding a portfolio item.
-                  </p>
-                  <button
-                    onClick={() => setIsPortfolioModalOpen(true)}
-                    className="text-sm bg-blue-50 text-blue-700 font-semibold px-4 py-2 rounded-lg hover:bg-blue-100 transition-colors cursor-pointer"
-                  >
-                    + Add First Portfolio
-                  </button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {profile.portfolios.map((item) => (
-                    <div
-                      key={item.id}
-                      className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between"
-                    >
-                      <div>
-                        <div className="flex items-start justify-between gap-3 mb-2">
-                          <h4 className="text-lg font-bold text-gray-900 leading-snug">
-                            {item.title}
-                          </h4>
-                          <button
-                            onClick={() => handleDeletePortfolio(item.id)}
-                            title="Delete Portfolio"
-                            className="text-gray-400 hover:text-red-600 text-sm p-1 transition-colors cursor-pointer"
-                          >
-                            🗑️
-                          </button>
-                        </div>
-
-                        <p className="text-gray-600 text-sm mb-5 leading-relaxed">
-                          {item.description}
-                        </p>
-                      </div>
-
-                      <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-800 transition-colors"
-                        >
-                          Visit Project ↗
-                        </a>
-                        <span className="text-xs text-gray-400 truncate max-w-[180px]">
-                          {item.url}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
-          </div>
+            <div className="mt-6 border-t border-rule-soft pt-5">
+              <h2 className="mb-2 text-sm font-bold text-ink">Bio</h2>
+              <p className="max-w-[72ch] whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{profile.description}</p>
+            </div>
+          </section>
         )}
-      </main>
 
-      {/* Edit Profile Modal */}
-      {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 md:p-8 my-8 relative animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between mb-6 pb-3 border-b border-gray-100">
-              <h3 className="text-xl font-bold text-gray-900">
-                Update Profile
-              </h3>
-              <button
-                onClick={() => setIsEditModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl font-light leading-none cursor-pointer"
-              >
-                &times;
+        <section className="panel" aria-labelledby="projects-h">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule-soft px-5 py-4 sm:px-6">
+            <div>
+              <h2 id="projects-h" className="text-base font-bold text-ink">
+                Projects <span className="font-mono text-sm font-medium tabular text-ink-3">{projects.length}</span>
+              </h2>
+              <p className="mt-0.5 text-sm text-ink-3">The writer picks the most relevant one for each proposal.</p>
+            </div>
+            {!adding && (
+              <button type="button" onClick={() => setAdding(true)} className="btn-secondary">
+                <IconPlus size={16} /> Add project
+              </button>
+            )}
+          </div>
+
+          {adding && (
+            <AddProjectForm
+              profileId={profile.id}
+              onCancel={() => setAdding(false)}
+              onAdded={(item) => {
+                setProfile((prev) => (prev ? { ...prev, portfolios: [item, ...prev.portfolios] } : prev));
+                setAdding(false);
+              }}
+            />
+          )}
+
+          {projects.length === 0 && !adding ? (
+            <div className="px-6 py-12 text-center">
+              <p className="font-bold text-ink">No projects yet</p>
+              <p className="mx-auto mt-1 max-w-sm text-sm text-ink-2">
+                Without real projects the proposal has nothing to point to. Add the work you&apos;re proudest of.
+              </p>
+              <button type="button" onClick={() => setAdding(true)} className="btn-primary mt-5">
+                <IconPlus size={16} /> Add the first project
               </button>
             </div>
-
-            {editError && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">
-                {editError}
-              </div>
-            )}
-
-            <form onSubmit={handleUpdateProfile} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  Full Name *
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  placeholder="e.g. Md Shale Newaj"
-                  value={editFormData.name}
-                  onChange={handleEditInputChange}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  Professional Title *
-                </label>
-                <input
-                  type="text"
-                  name="title"
-                  required
-                  placeholder="e.g. Senior Full Stack Engineer"
-                  value={editFormData.title}
-                  onChange={handleEditInputChange}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  Hourly Rate ($/hr) *
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  name="hourlyRate"
-                  required
-                  placeholder="e.g. 40"
-                  value={editFormData.hourlyRate}
-                  onChange={handleEditInputChange}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  About & Background (Bio) *
-                </label>
-                <textarea
-                  name="description"
-                  required
-                  rows={4}
-                  placeholder="Summary of skills, experience, and background..."
-                  value={editFormData.description}
-                  onChange={handleEditInputChange}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
-                ></textarea>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                    GitHub URL
-                  </label>
-                  <input
-                    type="text"
-                    inputMode="url"
-                    name="githubUrl"
-                    placeholder="e.g. https://github.com/username"
-                    value={editFormData.githubUrl}
-                    onChange={handleEditInputChange}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                    Portfolio URL
-                  </label>
-                  <input
-                    type="text"
-                    inputMode="url"
-                    name="portfolioUrl"
-                    placeholder="e.g. https://yourportfolio.com"
-                    value={editFormData.portfolioUrl}
-                    onChange={handleEditInputChange}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
-                <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={editSubmitting}
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-lg text-sm font-semibold transition-colors shadow-sm cursor-pointer flex items-center gap-2"
-                >
-                  {editSubmitting ? "Updating..." : "Save Changes"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Add Portfolio Modal */}
-      {isPortfolioModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
-              <h3 className="text-lg font-bold text-gray-900">
-                Add Portfolio Project
-              </h3>
-              <button
-                onClick={() => setIsPortfolioModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl leading-none cursor-pointer"
-              >
-                &times;
-              </button>
-            </div>
-
-            {portfolioError && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg">
-                {portfolioError}
-              </div>
-            )}
-
-            <form onSubmit={handleAddPortfolio} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  Project Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. AI-Powered SaaS Tool"
-                  value={portfolioData.title}
-                  onChange={(e) =>
-                    setPortfolioData((p) => ({ ...p, title: e.target.value }))
+          ) : (
+            <ul className="divide-y divide-rule-soft">
+              {projects.map((item) => (
+                <ProjectRow
+                  key={item.id}
+                  item={item}
+                  onDeleted={(pid) =>
+                    setProfile((prev) => (prev ? { ...prev, portfolios: prev.portfolios.filter((x) => x.id !== pid) } : prev))
                   }
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  Description *
-                </label>
-                <textarea
-                  required
-                  rows={3}
-                  placeholder="What was built, tech stack used, key achievements..."
-                  value={portfolioData.description}
-                  onChange={(e) =>
-                    setPortfolioData((p) => ({
-                      ...p,
-                      description: e.target.value,
-                    }))
-                  }
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
-                ></textarea>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                  Project Link / URL *
-                </label>
-                <input
-                  type="url"
-                  required
-                  placeholder="https://..."
-                  value={portfolioData.url}
-                  onChange={(e) =>
-                    setPortfolioData((p) => ({ ...p, url: e.target.value }))
-                  }
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
-                <button
-                  type="button"
-                  onClick={() => setIsPortfolioModalOpen(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={portfolioSubmitting}
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-lg text-sm font-semibold transition-colors shadow-sm cursor-pointer"
-                >
-                  {portfolioSubmitting ? "Saving..." : "Add Portfolio"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </div>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </>
   );
 }

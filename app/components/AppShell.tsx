@@ -62,13 +62,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             src="/SEGX-logo.png"
             alt="SE growthX"
             width={2130}
-            height={600}
+            height={500}
             priority
             className="h-auto w-[150px]"
           />
-          <span className="mt-3 block text-[13px] font-semibold leading-snug text-ink">
-            Proposal Analysis &amp; Writing Agent
-          </span>
         </Link>
 
         <nav aria-label="Main" className="flex flex-col gap-1 px-3 py-4">

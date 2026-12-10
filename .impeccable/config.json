@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-12-10T15:10:46.927Z",
+        "reason": "Claude: throwaway decision-round sketch rendered as a skeleton thumbnail, never shipped"
+      }
+    ]
+  }
+}

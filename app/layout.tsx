@@ -14,7 +14,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Proposal Analysis & Writing Agent",
+  title: "SE GROWTHX – Upwork Proposal Analyzer",
   description: "Analyze Upwork jobs, write proposals, and track sent bids.",
 };
 
