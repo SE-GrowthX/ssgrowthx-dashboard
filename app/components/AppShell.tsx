@@ -10,8 +10,18 @@ import { IconAnalyze, IconProfiles, IconRegister } from "./icons";
 export const PROPOSALS_CHANGED = "proposals:changed";
 
 const NAV = [
-  { href: "/", label: "Analyze job", Icon: IconAnalyze, match: (p: string) => p === "/" },
-  { href: "/crm", label: "Sent bids", Icon: IconRegister, match: (p: string) => p.startsWith("/crm") },
+  {
+    href: "/",
+    label: "Analyze job",
+    Icon: IconAnalyze,
+    match: (p: string) => p === "/",
+  },
+  {
+    href: "/crm",
+    label: "Sent bids",
+    Icon: IconRegister,
+    match: (p: string) => p.startsWith("/crm"),
+  },
   {
     href: "/profiles",
     label: "Profiles",
@@ -28,7 +38,12 @@ function useSentCount(pathname: string | null) {
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           if (d?.counts) {
-            setCount(Object.values(d.counts as Record<string, number>).reduce((a, b) => a + b, 0));
+            setCount(
+              Object.values(d.counts as Record<string, number>).reduce(
+                (a, b) => a + b,
+                0,
+              ),
+            );
           }
         })
         .catch(() => {});
@@ -53,7 +68,10 @@ function NavList({
 }) {
   if (variant === "bar") {
     return (
-      <nav aria-label="Main" className="flex gap-1 overflow-x-auto bg-form px-2 py-1.5">
+      <nav
+        aria-label="Main"
+        className="flex gap-1 overflow-x-auto bg-form px-2 py-1.5"
+      >
         {NAV.map(({ href, label, match }) => {
           const active = pathname !== null && match(pathname);
           return (
@@ -67,7 +85,9 @@ function NavList({
             >
               {label}
               {href === "/crm" && sentCount !== null && (
-                <span className="ml-1.5 font-mono text-xs tabular opacity-80">{sentCount}</span>
+                <span className="ml-1.5 font-mono text-xs tabular opacity-80">
+                  {sentCount}
+                </span>
               )}
             </Link>
           );
@@ -89,10 +109,19 @@ function NavList({
               active ? "bg-paper text-form" : "text-form-on hover:bg-white/10"
             }`}
           >
-            <Icon size={19} className={active ? "text-form" : "text-form-muted group-hover:text-form-on"} />
+            <Icon
+              size={19}
+              className={
+                active
+                  ? "text-form"
+                  : "text-form-muted group-hover:text-form-on"
+              }
+            />
             <span className="flex-1">{label}</span>
             {href === "/crm" && sentCount !== null && (
-              <span className={`font-mono text-xs tabular ${active ? "text-form" : "text-form-muted"}`}>
+              <span
+                className={`font-mono text-xs tabular ${active ? "text-form" : "text-form-muted"}`}
+              >
                 {sentCount}
               </span>
             )}
@@ -110,12 +139,16 @@ function NavList({
 function LiveNav({ variant }: { variant: NavVariant }) {
   const pathname = usePathname();
   const sentCount = useSentCount(pathname);
-  return <NavList variant={variant} pathname={pathname} sentCount={sentCount} />;
+  return (
+    <NavList variant={variant} pathname={pathname} sentCount={sentCount} />
+  );
 }
 
 function Nav({ variant }: { variant: NavVariant }) {
   return (
-    <Suspense fallback={<NavList variant={variant} pathname={null} sentCount={null} />}>
+    <Suspense
+      fallback={<NavList variant={variant} pathname={null} sentCount={null} />}
+    >
       <LiveNav variant={variant} />
     </Suspense>
   );
@@ -138,7 +171,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           className="block border-b border-form-dark bg-sheet px-5 pb-4 pt-5 focus-visible:outline-offset-[-4px]"
         >
           <Image
-            src="/SEGX-logo.png"
+            src="https://i.ibb.co.com/TDKh2wVk/SEGX-Logo.png"
             alt="SE growthX"
             width={2130}
             height={500}
@@ -154,7 +187,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 border-b border-rule bg-sheet lg:hidden">
         <div className="flex items-center gap-3 px-4 pb-2 pt-3">
           <Link href="/" aria-label="Proposal Analysis & Writing Agent, home">
-            <Image src="/SEGX-logo.png" alt="SE growthX" width={2130} height={600} className="h-auto w-[104px]" />
+            <Image
+              src="/SEGX-logo.png"
+              alt="SE growthX"
+              width={2130}
+              height={600}
+              className="h-auto w-[104px]"
+            />
           </Link>
           <span className="truncate text-xs font-semibold text-ink-2">
             Proposal Analysis &amp; Writing Agent
@@ -186,7 +225,9 @@ export function PageBar({
       <h1 className="min-w-0 flex-1 text-lg font-bold leading-snug text-ink [text-wrap:balance]">
         {title}
       </h1>
-      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+      {children && (
+        <div className="flex flex-wrap items-center gap-2">{children}</div>
+      )}
     </div>
   );
 }
