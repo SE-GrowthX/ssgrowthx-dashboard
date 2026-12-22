@@ -8,7 +8,7 @@ import { jobTextHash } from "@/app/services/proposalService";
  * Bump this whenever the analysis prompt or its output schema changes. Reports
  * stored under an older version are then never returned for the new prompt.
  */
-export const ANALYSIS_PROMPT_VERSION = "2026-12-22.2";
+export const ANALYSIS_PROMPT_VERSION = "2026-12-22.3";
 
 export type AnalysisKey = {
   jobHash: string;

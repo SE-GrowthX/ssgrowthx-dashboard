@@ -186,6 +186,9 @@ model ProposalLearningExample {
   jobTitle       String
   jobText        String
   jobTextHash    String
+  // Upwork job id (or normalized URL key) when known. Second identity for a job,
+  // alongside jobTextHash, so one job cannot teach the model twice.
+  jobUrlKey      String?
   jobCategory    String?
   coverLetter    String
   proposalFormat ProposalType
@@ -196,6 +199,7 @@ model ProposalLearningExample {
   updatedAt      DateTime       @updatedAt
 
   @@unique([profileId, jobTextHash])
+  @@unique([profileId, jobUrlKey])
   @@index([profileId, weight])
 }
 

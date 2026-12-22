@@ -17,7 +17,8 @@ import {
 } from "@/app/services/tempJobService";
 import type { AnalysisResult } from "@/app/lib/proposalOutput";
 import { jobCategoryOf } from "@/app/lib/learning";
-import { findLearningExamples, formatLearningContext } from "@/app/services/learningService";
+import { findLearningExamples } from "@/app/services/learningService";
+import { formatLearningContext, profileLearningText } from "@/app/lib/learningSelection";
 import {
   MAX_MILESTONE_DAYS,
   MAX_MILESTONES,
@@ -559,12 +560,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const withLearning = async (base: string): Promise<string> => {
     if (!profileDetails?.id) return base;
     try {
-      const examples = await findLearningExamples(profileDetails.id, {
-        jobTitle: "",
-        jobText: proposal,
-        jobTextHash: analysisJobHash(proposal),
-        jobCategory: jobCategoryOf("", proposal),
-      });
+      const examples = await findLearningExamples(
+        profileDetails.id,
+        {
+          text: proposal,
+          jobTextHash: analysisJobHash(proposal),
+          jobUrlKey: null,
+          category: jobCategoryOf("", proposal),
+        },
+        profileLearningText(profileDetails),
+      );
       const block = formatLearningContext(examples);
       return block ? `${base}\n\n${block}` : base;
     } catch (e) {

@@ -41,6 +41,7 @@ export type ProposalLearningExampleMinAggregateOutputType = {
   jobTitle: string | null
   jobText: string | null
   jobTextHash: string | null
+  jobUrlKey: string | null
   jobCategory: string | null
   coverLetter: string | null
   proposalFormat: $Enums.ProposalType | null
@@ -57,6 +58,7 @@ export type ProposalLearningExampleMaxAggregateOutputType = {
   jobTitle: string | null
   jobText: string | null
   jobTextHash: string | null
+  jobUrlKey: string | null
   jobCategory: string | null
   coverLetter: string | null
   proposalFormat: $Enums.ProposalType | null
@@ -73,6 +75,7 @@ export type ProposalLearningExampleCountAggregateOutputType = {
   jobTitle: number
   jobText: number
   jobTextHash: number
+  jobUrlKey: number
   jobCategory: number
   coverLetter: number
   proposalFormat: number
@@ -99,6 +102,7 @@ export type ProposalLearningExampleMinAggregateInputType = {
   jobTitle?: true
   jobText?: true
   jobTextHash?: true
+  jobUrlKey?: true
   jobCategory?: true
   coverLetter?: true
   proposalFormat?: true
@@ -115,6 +119,7 @@ export type ProposalLearningExampleMaxAggregateInputType = {
   jobTitle?: true
   jobText?: true
   jobTextHash?: true
+  jobUrlKey?: true
   jobCategory?: true
   coverLetter?: true
   proposalFormat?: true
@@ -131,6 +136,7 @@ export type ProposalLearningExampleCountAggregateInputType = {
   jobTitle?: true
   jobText?: true
   jobTextHash?: true
+  jobUrlKey?: true
   jobCategory?: true
   coverLetter?: true
   proposalFormat?: true
@@ -234,6 +240,7 @@ export type ProposalLearningExampleGroupByOutputType = {
   jobTitle: string
   jobText: string
   jobTextHash: string
+  jobUrlKey: string | null
   jobCategory: string | null
   coverLetter: string
   proposalFormat: $Enums.ProposalType
@@ -273,6 +280,7 @@ export type ProposalLearningExampleWhereInput = {
   jobTitle?: Prisma.StringFilter<"ProposalLearningExample"> | string
   jobText?: Prisma.StringFilter<"ProposalLearningExample"> | string
   jobTextHash?: Prisma.StringFilter<"ProposalLearningExample"> | string
+  jobUrlKey?: Prisma.StringNullableFilter<"ProposalLearningExample"> | string | null
   jobCategory?: Prisma.StringNullableFilter<"ProposalLearningExample"> | string | null
   coverLetter?: Prisma.StringFilter<"ProposalLearningExample"> | string
   proposalFormat?: Prisma.EnumProposalTypeFilter<"ProposalLearningExample"> | $Enums.ProposalType
@@ -291,6 +299,7 @@ export type ProposalLearningExampleOrderByWithRelationInput = {
   jobTitle?: Prisma.SortOrder
   jobText?: Prisma.SortOrder
   jobTextHash?: Prisma.SortOrder
+  jobUrlKey?: Prisma.SortOrderInput | Prisma.SortOrder
   jobCategory?: Prisma.SortOrderInput | Prisma.SortOrder
   coverLetter?: Prisma.SortOrder
   proposalFormat?: Prisma.SortOrder
@@ -306,6 +315,7 @@ export type ProposalLearningExampleWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   proposalId?: string
   profileId_jobTextHash?: Prisma.ProposalLearningExampleProfileIdJobTextHashCompoundUniqueInput
+  profileId_jobUrlKey?: Prisma.ProposalLearningExampleProfileIdJobUrlKeyCompoundUniqueInput
   AND?: Prisma.ProposalLearningExampleWhereInput | Prisma.ProposalLearningExampleWhereInput[]
   OR?: Prisma.ProposalLearningExampleWhereInput[]
   NOT?: Prisma.ProposalLearningExampleWhereInput | Prisma.ProposalLearningExampleWhereInput[]
@@ -313,6 +323,7 @@ export type ProposalLearningExampleWhereUniqueInput = Prisma.AtLeast<{
   jobTitle?: Prisma.StringFilter<"ProposalLearningExample"> | string
   jobText?: Prisma.StringFilter<"ProposalLearningExample"> | string
   jobTextHash?: Prisma.StringFilter<"ProposalLearningExample"> | string
+  jobUrlKey?: Prisma.StringNullableFilter<"ProposalLearningExample"> | string | null
   jobCategory?: Prisma.StringNullableFilter<"ProposalLearningExample"> | string | null
   coverLetter?: Prisma.StringFilter<"ProposalLearningExample"> | string
   proposalFormat?: Prisma.EnumProposalTypeFilter<"ProposalLearningExample"> | $Enums.ProposalType
@@ -322,7 +333,7 @@ export type ProposalLearningExampleWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"ProposalLearningExample"> | Date | string
   proposal?: Prisma.XOR<Prisma.SentProposalScalarRelationFilter, Prisma.SentProposalWhereInput>
   profile?: Prisma.XOR<Prisma.ProfileDetailsScalarRelationFilter, Prisma.ProfileDetailsWhereInput>
-}, "id" | "proposalId" | "profileId_jobTextHash">
+}, "id" | "proposalId" | "profileId_jobTextHash" | "profileId_jobUrlKey">
 
 export type ProposalLearningExampleOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -331,6 +342,7 @@ export type ProposalLearningExampleOrderByWithAggregationInput = {
   jobTitle?: Prisma.SortOrder
   jobText?: Prisma.SortOrder
   jobTextHash?: Prisma.SortOrder
+  jobUrlKey?: Prisma.SortOrderInput | Prisma.SortOrder
   jobCategory?: Prisma.SortOrderInput | Prisma.SortOrder
   coverLetter?: Prisma.SortOrder
   proposalFormat?: Prisma.SortOrder
@@ -355,6 +367,7 @@ export type ProposalLearningExampleScalarWhereWithAggregatesInput = {
   jobTitle?: Prisma.StringWithAggregatesFilter<"ProposalLearningExample"> | string
   jobText?: Prisma.StringWithAggregatesFilter<"ProposalLearningExample"> | string
   jobTextHash?: Prisma.StringWithAggregatesFilter<"ProposalLearningExample"> | string
+  jobUrlKey?: Prisma.StringNullableWithAggregatesFilter<"ProposalLearningExample"> | string | null
   jobCategory?: Prisma.StringNullableWithAggregatesFilter<"ProposalLearningExample"> | string | null
   coverLetter?: Prisma.StringWithAggregatesFilter<"ProposalLearningExample"> | string
   proposalFormat?: Prisma.EnumProposalTypeWithAggregatesFilter<"ProposalLearningExample"> | $Enums.ProposalType
@@ -369,6 +382,7 @@ export type ProposalLearningExampleCreateInput = {
   jobTitle: string
   jobText: string
   jobTextHash: string
+  jobUrlKey?: string | null
   jobCategory?: string | null
   coverLetter: string
   proposalFormat: $Enums.ProposalType
@@ -387,6 +401,7 @@ export type ProposalLearningExampleUncheckedCreateInput = {
   jobTitle: string
   jobText: string
   jobTextHash: string
+  jobUrlKey?: string | null
   jobCategory?: string | null
   coverLetter: string
   proposalFormat: $Enums.ProposalType
@@ -401,6 +416,7 @@ export type ProposalLearningExampleUpdateInput = {
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobText?: Prisma.StringFieldUpdateOperationsInput | string
   jobTextHash?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrlKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverLetter?: Prisma.StringFieldUpdateOperationsInput | string
   proposalFormat?: Prisma.EnumProposalTypeFieldUpdateOperationsInput | $Enums.ProposalType
@@ -419,6 +435,7 @@ export type ProposalLearningExampleUncheckedUpdateInput = {
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobText?: Prisma.StringFieldUpdateOperationsInput | string
   jobTextHash?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrlKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverLetter?: Prisma.StringFieldUpdateOperationsInput | string
   proposalFormat?: Prisma.EnumProposalTypeFieldUpdateOperationsInput | $Enums.ProposalType
@@ -435,6 +452,7 @@ export type ProposalLearningExampleCreateManyInput = {
   jobTitle: string
   jobText: string
   jobTextHash: string
+  jobUrlKey?: string | null
   jobCategory?: string | null
   coverLetter: string
   proposalFormat: $Enums.ProposalType
@@ -449,6 +467,7 @@ export type ProposalLearningExampleUpdateManyMutationInput = {
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobText?: Prisma.StringFieldUpdateOperationsInput | string
   jobTextHash?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrlKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverLetter?: Prisma.StringFieldUpdateOperationsInput | string
   proposalFormat?: Prisma.EnumProposalTypeFieldUpdateOperationsInput | $Enums.ProposalType
@@ -465,6 +484,7 @@ export type ProposalLearningExampleUncheckedUpdateManyInput = {
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobText?: Prisma.StringFieldUpdateOperationsInput | string
   jobTextHash?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrlKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverLetter?: Prisma.StringFieldUpdateOperationsInput | string
   proposalFormat?: Prisma.EnumProposalTypeFieldUpdateOperationsInput | $Enums.ProposalType
@@ -494,6 +514,11 @@ export type ProposalLearningExampleProfileIdJobTextHashCompoundUniqueInput = {
   jobTextHash: string
 }
 
+export type ProposalLearningExampleProfileIdJobUrlKeyCompoundUniqueInput = {
+  profileId: string
+  jobUrlKey: string
+}
+
 export type ProposalLearningExampleCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   proposalId?: Prisma.SortOrder
@@ -501,6 +526,7 @@ export type ProposalLearningExampleCountOrderByAggregateInput = {
   jobTitle?: Prisma.SortOrder
   jobText?: Prisma.SortOrder
   jobTextHash?: Prisma.SortOrder
+  jobUrlKey?: Prisma.SortOrder
   jobCategory?: Prisma.SortOrder
   coverLetter?: Prisma.SortOrder
   proposalFormat?: Prisma.SortOrder
@@ -521,6 +547,7 @@ export type ProposalLearningExampleMaxOrderByAggregateInput = {
   jobTitle?: Prisma.SortOrder
   jobText?: Prisma.SortOrder
   jobTextHash?: Prisma.SortOrder
+  jobUrlKey?: Prisma.SortOrder
   jobCategory?: Prisma.SortOrder
   coverLetter?: Prisma.SortOrder
   proposalFormat?: Prisma.SortOrder
@@ -537,6 +564,7 @@ export type ProposalLearningExampleMinOrderByAggregateInput = {
   jobTitle?: Prisma.SortOrder
   jobText?: Prisma.SortOrder
   jobTextHash?: Prisma.SortOrder
+  jobUrlKey?: Prisma.SortOrder
   jobCategory?: Prisma.SortOrder
   coverLetter?: Prisma.SortOrder
   proposalFormat?: Prisma.SortOrder
@@ -629,6 +657,7 @@ export type ProposalLearningExampleCreateWithoutProfileInput = {
   jobTitle: string
   jobText: string
   jobTextHash: string
+  jobUrlKey?: string | null
   jobCategory?: string | null
   coverLetter: string
   proposalFormat: $Enums.ProposalType
@@ -645,6 +674,7 @@ export type ProposalLearningExampleUncheckedCreateWithoutProfileInput = {
   jobTitle: string
   jobText: string
   jobTextHash: string
+  jobUrlKey?: string | null
   jobCategory?: string | null
   coverLetter: string
   proposalFormat: $Enums.ProposalType
@@ -690,6 +720,7 @@ export type ProposalLearningExampleScalarWhereInput = {
   jobTitle?: Prisma.StringFilter<"ProposalLearningExample"> | string
   jobText?: Prisma.StringFilter<"ProposalLearningExample"> | string
   jobTextHash?: Prisma.StringFilter<"ProposalLearningExample"> | string
+  jobUrlKey?: Prisma.StringNullableFilter<"ProposalLearningExample"> | string | null
   jobCategory?: Prisma.StringNullableFilter<"ProposalLearningExample"> | string | null
   coverLetter?: Prisma.StringFilter<"ProposalLearningExample"> | string
   proposalFormat?: Prisma.EnumProposalTypeFilter<"ProposalLearningExample"> | $Enums.ProposalType
@@ -704,6 +735,7 @@ export type ProposalLearningExampleCreateWithoutProposalInput = {
   jobTitle: string
   jobText: string
   jobTextHash: string
+  jobUrlKey?: string | null
   jobCategory?: string | null
   coverLetter: string
   proposalFormat: $Enums.ProposalType
@@ -720,6 +752,7 @@ export type ProposalLearningExampleUncheckedCreateWithoutProposalInput = {
   jobTitle: string
   jobText: string
   jobTextHash: string
+  jobUrlKey?: string | null
   jobCategory?: string | null
   coverLetter: string
   proposalFormat: $Enums.ProposalType
@@ -750,6 +783,7 @@ export type ProposalLearningExampleUpdateWithoutProposalInput = {
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobText?: Prisma.StringFieldUpdateOperationsInput | string
   jobTextHash?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrlKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverLetter?: Prisma.StringFieldUpdateOperationsInput | string
   proposalFormat?: Prisma.EnumProposalTypeFieldUpdateOperationsInput | $Enums.ProposalType
@@ -766,6 +800,7 @@ export type ProposalLearningExampleUncheckedUpdateWithoutProposalInput = {
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobText?: Prisma.StringFieldUpdateOperationsInput | string
   jobTextHash?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrlKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverLetter?: Prisma.StringFieldUpdateOperationsInput | string
   proposalFormat?: Prisma.EnumProposalTypeFieldUpdateOperationsInput | $Enums.ProposalType
@@ -781,6 +816,7 @@ export type ProposalLearningExampleCreateManyProfileInput = {
   jobTitle: string
   jobText: string
   jobTextHash: string
+  jobUrlKey?: string | null
   jobCategory?: string | null
   coverLetter: string
   proposalFormat: $Enums.ProposalType
@@ -795,6 +831,7 @@ export type ProposalLearningExampleUpdateWithoutProfileInput = {
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobText?: Prisma.StringFieldUpdateOperationsInput | string
   jobTextHash?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrlKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverLetter?: Prisma.StringFieldUpdateOperationsInput | string
   proposalFormat?: Prisma.EnumProposalTypeFieldUpdateOperationsInput | $Enums.ProposalType
@@ -811,6 +848,7 @@ export type ProposalLearningExampleUncheckedUpdateWithoutProfileInput = {
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobText?: Prisma.StringFieldUpdateOperationsInput | string
   jobTextHash?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrlKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverLetter?: Prisma.StringFieldUpdateOperationsInput | string
   proposalFormat?: Prisma.EnumProposalTypeFieldUpdateOperationsInput | $Enums.ProposalType
@@ -826,6 +864,7 @@ export type ProposalLearningExampleUncheckedUpdateManyWithoutProfileInput = {
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobText?: Prisma.StringFieldUpdateOperationsInput | string
   jobTextHash?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrlKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverLetter?: Prisma.StringFieldUpdateOperationsInput | string
   proposalFormat?: Prisma.EnumProposalTypeFieldUpdateOperationsInput | $Enums.ProposalType
@@ -844,6 +883,7 @@ export type ProposalLearningExampleSelect<ExtArgs extends runtime.Types.Extensio
   jobTitle?: boolean
   jobText?: boolean
   jobTextHash?: boolean
+  jobUrlKey?: boolean
   jobCategory?: boolean
   coverLetter?: boolean
   proposalFormat?: boolean
@@ -862,6 +902,7 @@ export type ProposalLearningExampleSelectCreateManyAndReturn<ExtArgs extends run
   jobTitle?: boolean
   jobText?: boolean
   jobTextHash?: boolean
+  jobUrlKey?: boolean
   jobCategory?: boolean
   coverLetter?: boolean
   proposalFormat?: boolean
@@ -880,6 +921,7 @@ export type ProposalLearningExampleSelectUpdateManyAndReturn<ExtArgs extends run
   jobTitle?: boolean
   jobText?: boolean
   jobTextHash?: boolean
+  jobUrlKey?: boolean
   jobCategory?: boolean
   coverLetter?: boolean
   proposalFormat?: boolean
@@ -898,6 +940,7 @@ export type ProposalLearningExampleSelectScalar = {
   jobTitle?: boolean
   jobText?: boolean
   jobTextHash?: boolean
+  jobUrlKey?: boolean
   jobCategory?: boolean
   coverLetter?: boolean
   proposalFormat?: boolean
@@ -907,7 +950,7 @@ export type ProposalLearningExampleSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProposalLearningExampleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "proposalId" | "profileId" | "jobTitle" | "jobText" | "jobTextHash" | "jobCategory" | "coverLetter" | "proposalFormat" | "status" | "weight" | "learnedAt" | "updatedAt", ExtArgs["result"]["proposalLearningExample"]>
+export type ProposalLearningExampleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "proposalId" | "profileId" | "jobTitle" | "jobText" | "jobTextHash" | "jobUrlKey" | "jobCategory" | "coverLetter" | "proposalFormat" | "status" | "weight" | "learnedAt" | "updatedAt", ExtArgs["result"]["proposalLearningExample"]>
 export type ProposalLearningExampleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   proposal?: boolean | Prisma.SentProposalDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDetailsDefaultArgs<ExtArgs>
@@ -934,6 +977,7 @@ export type $ProposalLearningExamplePayload<ExtArgs extends runtime.Types.Extens
     jobTitle: string
     jobText: string
     jobTextHash: string
+    jobUrlKey: string | null
     jobCategory: string | null
     coverLetter: string
     proposalFormat: $Enums.ProposalType
@@ -1372,6 +1416,7 @@ export interface ProposalLearningExampleFieldRefs {
   readonly jobTitle: Prisma.FieldRef<"ProposalLearningExample", 'String'>
   readonly jobText: Prisma.FieldRef<"ProposalLearningExample", 'String'>
   readonly jobTextHash: Prisma.FieldRef<"ProposalLearningExample", 'String'>
+  readonly jobUrlKey: Prisma.FieldRef<"ProposalLearningExample", 'String'>
   readonly jobCategory: Prisma.FieldRef<"ProposalLearningExample", 'String'>
   readonly coverLetter: Prisma.FieldRef<"ProposalLearningExample", 'String'>
   readonly proposalFormat: Prisma.FieldRef<"ProposalLearningExample", 'ProposalType'>

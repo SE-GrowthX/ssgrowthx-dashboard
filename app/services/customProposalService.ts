@@ -117,6 +117,7 @@ export async function createCustomProposal(input: unknown, force = false) {
       jobTitle: true,
       jobText: true,
       jobTextHash: true,
+      jobUrlKey: true,
       jobCategory: true,
       coverLetter: true,
       proposalType: true,

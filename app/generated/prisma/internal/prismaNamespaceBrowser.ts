@@ -188,6 +188,7 @@ export const ProposalLearningExampleScalarFieldEnum = {
   jobTitle: 'jobTitle',
   jobText: 'jobText',
   jobTextHash: 'jobTextHash',
+  jobUrlKey: 'jobUrlKey',
   jobCategory: 'jobCategory',
   coverLetter: 'coverLetter',
   proposalFormat: 'proposalFormat',
