@@ -2,6 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { getProfileByIdOrName } from "@/app/services/profileService";
 import { ApiError, GoogleGenAI, type GenerateContentConfig } from "@google/genai";
 import {
+  ANALYSIS_PROMPT_VERSION,
+  analysisJobHash,
+  findCachedAnalysis,
+  profileVersion,
+  storeAnalysis,
+} from "@/app/services/analysisCacheService";
+import {
+  isOwnerId,
+  newOwnerId,
+  OWNER_COOKIE,
+  OWNER_COOKIE_OPTIONS,
+  saveTempJob,
+} from "@/app/services/tempJobService";
+import type { AnalysisResult } from "@/app/lib/proposalOutput";
+import { jobCategoryOf } from "@/app/lib/learning";
+import { findLearningExamples, formatLearningContext } from "@/app/services/learningService";
+import {
   MAX_MILESTONE_DAYS,
   MAX_MILESTONES,
   MIN_MILESTONES,
@@ -22,6 +39,7 @@ const MAX_JOB_LENGTH = 20000;
 type Portfolio = { title: string; description: string; url: string };
 
 type ProfileDetails = {
+  id?: string;
   name: string;
   title: string;
   hourlyRate?: number | string;
@@ -125,6 +143,7 @@ Separate the data into this structure. Use "Not provided" for missing fields.
 - Hiring Rate
 - Total Spent
 - Recent History (for each job: title, review, amount spent, client name, freelancer's review)
+- Screening Questions (if any, in order)
 
 # STEP 2: MATCH
 Score out of 100:
@@ -299,6 +318,83 @@ const MILESTONE_RESPONSE_SCHEMA = {
   ],
 } as const;
 
+// Writing structures for "Change format". The request's variant number picks
+// one, so each click lands on a different layout than the one before it.
+const REFORMAT_STRUCTURES = [
+  "PROBLEM FIRST: open with the client's core problem in your own words, then tell the most relevant project as a short story (what was built and what it achieved), then the 5-step plan, then the one question, then the call request.",
+  "QUESTION LED: open with the single analytical and technical question, then one sentence on why it matters for this job, then the most relevant project as proof, then the 5-step plan, then the call request.",
+  "PROOF FIRST: open with the strongest relevant result in one sentence, then a one-line introduction to the approach, then the 5 numbered steps, then the question, then the call request. Place the project links where they fit best.",
+];
+
+const MAX_LETTER_LENGTH = 8000;
+
+function buildReformatSystemPrompt(
+  profileContext: string,
+  variant: number,
+  milestoneFacts: string | null,
+  jobQuestions: string[],
+) {
+  const structure = REFORMAT_STRUCTURES[variant % REFORMAT_STRUCTURES.length];
+  const questions = jobQuestions.length
+    ? jobQuestions.map((q, i) => `  ${i + 1}. ${q}`).join("\n")
+    : "  None";
+  const milestoneRule = milestoneFacts
+    ? `- Milestone reference: keep ONE short sentence that states exactly: ${milestoneFacts}. Do not list the milestones.`
+    : "- Do not mention milestones or a milestone plan.";
+
+  return `
+# ROLE
+${ROLE}
+
+# FREELANCER PROFILE
+${profileContext}
+
+# TASK
+The user message contains a cover letter already written for the job post. Rewrite that letter in a different format. The rewrite must be genuinely different in structure, order and sentence construction. Swapping synonyms inside the same text is not a rewrite.
+
+# NEW STRUCTURE
+${structure}
+
+# KEEP
+- Every job-specific fact, requirement and answer the current letter contains. Do not add new claims about the job.
+- The freelancer, skills and projects from the profile. Use only project links that appear in the current letter or the profile.
+- Every element the current letter has: keyword line in ALL CAPS, greeting, exactly 5 numbered plan steps, one analytical and technical question, a request for a short 10-minute call, a sign-off with the freelancer's name, and the project proof list.
+- If the current letter starts with a word or phrase the client asked the proposal to start with, keep it as the very first line.
+- Answer these job questions inside the letter, woven in naturally:
+${questions}
+${milestoneRule}
+
+# STYLE AND TRUTH
+- Professional, natural, concise and personalized. Short sentences, no hype.
+- Never use: "I am excited", "I came across your job", "I'd love to", "perfect fit", "leverage".
+- Use only information from the profile and the job post. Never invent experience.
+- Body: 200–300 words, up to 350 if answering job questions.
+- Reply in the same language as the job post.
+
+# OUTPUT
+Return only JSON matching the response schema. Use "\\n" for line breaks inside "proposal".
+`.trim();
+}
+
+const REFORMAT_RESPONSE_SCHEMA = {
+  type: "object",
+  properties: { proposal: { type: "string" } },
+  required: ["proposal"],
+} as const;
+
+/** The alternative must be a real letter and must differ from the current one. */
+function normalizeReformat(raw: unknown, currentLetter: string) {
+  const letter = typeof (raw as { proposal?: unknown } | null)?.proposal === "string"
+    ? ((raw as { proposal: string }).proposal).trim()
+    : "";
+  if (!letter) throw new OutputValidationError("Alternative letter is missing");
+  const flat = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+  if (flat(letter) === flat(currentLetter)) {
+    throw new OutputValidationError("Alternative is identical to the current letter");
+  }
+  return { proposal: letter };
+}
+
 class UpstreamError extends Error {
   constructor(
     message: string,
@@ -400,7 +496,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const body = await req.json().catch(() => null);
   const profile = typeof body?.profile === "string" ? body.profile.trim() : "";
   const proposal = typeof body?.proposal === "string" ? body.proposal.trim() : "";
-  const mode = body?.mode === "milestone" ? "milestone" : "analyze";
+  const mode =
+    body?.mode === "milestone" ? "milestone" : body?.mode === "reformat" ? "reformat" : "analyze";
 
   if (!profile || !proposal) {
     return NextResponse.json({ error: "Profile and proposal are required" }, { status: 400 });
@@ -428,20 +525,80 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
   }
 
+  let currentLetter = "";
+  let variant = 0;
+  let milestoneFacts: string | null = null;
+  let reformatQuestions: string[] = [];
+  if (mode === "reformat") {
+    currentLetter = typeof body?.currentLetter === "string" ? body.currentLetter.trim() : "";
+    if (!currentLetter || currentLetter.length > MAX_LETTER_LENGTH) {
+      return NextResponse.json(
+        { error: `currentLetter is required (max ${MAX_LETTER_LENGTH} characters)` },
+        { status: 400 },
+      );
+    }
+    variant = Number.isInteger(body?.variant) && body.variant >= 0 ? body.variant : 0;
+    if (body?.format === "milestone") {
+      milestoneFacts = typeof body?.milestoneFacts === "string" ? body.milestoneFacts.trim().slice(0, 300) : "";
+      if (!milestoneFacts) {
+        return NextResponse.json({ error: "milestoneFacts is required for milestone letters" }, { status: 400 });
+      }
+    }
+    reformatQuestions = normalizeJobQuestions(body?.jobQuestions);
+  }
+
   const profileDetails = (await getProfileByIdOrName(profile)) as ProfileDetails | null;
   const profileContext = buildProfileContext(profile, profileDetails);
-  const contents = `Client Job Description:\n${proposal}`;
+  const contents =
+    mode === "reformat"
+      ? `Client Job Description:\n${proposal}\n\nCurrent cover letter (rewrite it in the new structure):\n${currentLetter}`
+      : `Client Job Description:\n${proposal}`;
+
+  // Adds this profile's past successful letters as context. Runs only for a fresh
+  // generation (never on a cache hit) and only reads this profile's examples.
+  const withLearning = async (base: string): Promise<string> => {
+    if (!profileDetails?.id) return base;
+    try {
+      const examples = await findLearningExamples(profileDetails.id, {
+        jobTitle: "",
+        jobText: proposal,
+        jobTextHash: analysisJobHash(proposal),
+        jobCategory: jobCategoryOf("", proposal),
+      });
+      const block = formatLearningContext(examples);
+      return block ? `${base}\n\n${block}` : base;
+    } catch (e) {
+      console.error("Learning context lookup failed:", e);
+      return base;
+    }
+  };
 
   const ai = new GoogleGenAI({ apiKey });
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 55_000);
 
   try {
-    if (mode === "milestone") {
+    if (mode === "reformat") {
       const result = await generateValidated(
         ai,
         model,
         contents,
+        {
+          systemInstruction: buildReformatSystemPrompt(profileContext, variant, milestoneFacts, reformatQuestions),
+          temperature: 0.9,
+          responseJsonSchema: REFORMAT_RESPONSE_SCHEMA,
+        },
+        controller.signal,
+        (raw) => normalizeReformat(raw, currentLetter),
+      );
+      return NextResponse.json(result);
+    }
+
+    if (mode === "milestone") {
+      const result = await generateValidated(
+        ai,
+        model,
+        await withLearning(contents),
         {
           systemInstruction: buildMilestoneSystemPrompt(profileContext, milestoneCount),
           temperature: 0.5,
@@ -462,19 +619,72 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       return NextResponse.json(result);
     }
 
-    const result = await generateValidated(
-      ai,
-      model,
-      contents,
-      {
-        systemInstruction: buildSystemPrompt(profileContext),
-        temperature: 0.7,
-        responseJsonSchema: ANALYSIS_RESPONSE_SCHEMA,
-      },
-      controller.signal,
-      (raw) => normalizeAnalysis(raw, proposal),
-    );
-    return NextResponse.json(result);
+    // Same job, same profile version and same prompt version: return the stored
+    // report so the score and text never change between submissions.
+    const cacheKey = profileDetails?.id
+      ? {
+          jobHash: analysisJobHash(proposal),
+          profileId: profileDetails.id,
+          profileVersion: profileVersion(profileDetails),
+          promptVersion: ANALYSIS_PROMPT_VERSION,
+        }
+      : null;
+
+    let result: AnalysisResult | null = null;
+    if (cacheKey) {
+      try {
+        result = await findCachedAnalysis(cacheKey);
+      } catch (e) {
+        // A cache read failure must not block the analysis; fall through to the AI.
+        console.error("Analysis cache read failed:", e);
+      }
+    }
+
+    if (!result) {
+      result = await generateValidated(
+        ai,
+        model,
+        await withLearning(contents),
+        {
+          systemInstruction: buildSystemPrompt(profileContext),
+          temperature: 0.7,
+          responseJsonSchema: ANALYSIS_RESPONSE_SCHEMA,
+        },
+        controller.signal,
+        (raw) => normalizeAnalysis(raw, proposal),
+      );
+      if (cacheKey) {
+        try {
+          // Returns the report already stored for this key if one exists.
+          result = await storeAnalysis(cacheKey, result);
+        } catch (e) {
+          console.error("Analysis cache write failed:", e);
+        }
+      }
+    }
+
+    // Keep the job temporarily (24 hours) for the proposal workflow. Failure here
+    // must never fail the analysis the user is waiting for.
+    const existingOwner = req.cookies.get(OWNER_COOKIE)?.value;
+    const owner = isOwnerId(existingOwner) ? existingOwner : newOwnerId();
+    if (profileDetails?.id) {
+      try {
+        await saveTempJob({
+          userId: owner,
+          profileId: profileDetails.id,
+          profileName: profileDetails.name,
+          jobTitle: result.jobTitle || "Untitled job",
+          jobText: proposal,
+          relevantInfo: result,
+        });
+      } catch (e) {
+        console.error("Temporary job save failed:", e);
+      }
+    }
+
+    const response = NextResponse.json(result);
+    if (owner !== existingOwner) response.cookies.set(OWNER_COOKIE, owner, OWNER_COOKIE_OPTIONS);
+    return response;
   } catch (e) {
     return errorResponse(e);
   } finally {

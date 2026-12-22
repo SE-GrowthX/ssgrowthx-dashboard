@@ -55,6 +55,9 @@ export const ModelName = {
   ProfileDetails: 'ProfileDetails',
   Portfolio: 'Portfolio',
   SentProposal: 'SentProposal',
+  TempJob: 'TempJob',
+  AnalysisReport: 'AnalysisReport',
+  ProposalLearningExample: 'ProposalLearningExample',
   ProposalStatusChange: 'ProposalStatusChange'
 } as const
 
@@ -116,6 +119,8 @@ export type PortfolioScalarFieldEnum = (typeof PortfolioScalarFieldEnum)[keyof t
 
 export const SentProposalScalarFieldEnum = {
   id: 'id',
+  source: 'source',
+  jobCategory: 'jobCategory',
   refNumber: 'refNumber',
   profileId: 'profileId',
   profileName: 'profileName',
@@ -141,6 +146,58 @@ export const SentProposalScalarFieldEnum = {
 } as const
 
 export type SentProposalScalarFieldEnum = (typeof SentProposalScalarFieldEnum)[keyof typeof SentProposalScalarFieldEnum]
+
+
+export const TempJobScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  profileId: 'profileId',
+  profileName: 'profileName',
+  jobTitle: 'jobTitle',
+  jobUrl: 'jobUrl',
+  jobUrlKey: 'jobUrlKey',
+  jobText: 'jobText',
+  jobTextHash: 'jobTextHash',
+  relevantInfo: 'relevantInfo',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type TempJobScalarFieldEnum = (typeof TempJobScalarFieldEnum)[keyof typeof TempJobScalarFieldEnum]
+
+
+export const AnalysisReportScalarFieldEnum = {
+  id: 'id',
+  jobHash: 'jobHash',
+  profileId: 'profileId',
+  profileVersion: 'profileVersion',
+  promptVersion: 'promptVersion',
+  score: 'score',
+  report: 'report',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AnalysisReportScalarFieldEnum = (typeof AnalysisReportScalarFieldEnum)[keyof typeof AnalysisReportScalarFieldEnum]
+
+
+export const ProposalLearningExampleScalarFieldEnum = {
+  id: 'id',
+  proposalId: 'proposalId',
+  profileId: 'profileId',
+  jobTitle: 'jobTitle',
+  jobText: 'jobText',
+  jobTextHash: 'jobTextHash',
+  jobCategory: 'jobCategory',
+  coverLetter: 'coverLetter',
+  proposalFormat: 'proposalFormat',
+  status: 'status',
+  weight: 'weight',
+  learnedAt: 'learnedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProposalLearningExampleScalarFieldEnum = (typeof ProposalLearningExampleScalarFieldEnum)[keyof typeof ProposalLearningExampleScalarFieldEnum]
 
 
 export const ProposalStatusChangeScalarFieldEnum = {
@@ -170,6 +227,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

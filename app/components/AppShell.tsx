@@ -176,10 +176,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             width={2130}
             height={500}
             priority
-            className="h-auto w-[150px]"
+            className="h-auto w-[100px]"
           />
         </Link>
-
         <Nav variant="rail" />
       </aside>
 

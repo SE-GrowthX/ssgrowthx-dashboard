@@ -38,6 +38,8 @@ export type SentProposalSumAggregateOutputType = {
 
 export type SentProposalMinAggregateOutputType = {
   id: string | null
+  source: $Enums.ProposalSource | null
+  jobCategory: string | null
   refNumber: number | null
   profileId: string | null
   profileName: string | null
@@ -60,6 +62,8 @@ export type SentProposalMinAggregateOutputType = {
 
 export type SentProposalMaxAggregateOutputType = {
   id: string | null
+  source: $Enums.ProposalSource | null
+  jobCategory: string | null
   refNumber: number | null
   profileId: string | null
   profileName: string | null
@@ -82,6 +86,8 @@ export type SentProposalMaxAggregateOutputType = {
 
 export type SentProposalCountAggregateOutputType = {
   id: number
+  source: number
+  jobCategory: number
   refNumber: number
   profileId: number
   profileName: number
@@ -120,6 +126,8 @@ export type SentProposalSumAggregateInputType = {
 
 export type SentProposalMinAggregateInputType = {
   id?: true
+  source?: true
+  jobCategory?: true
   refNumber?: true
   profileId?: true
   profileName?: true
@@ -142,6 +150,8 @@ export type SentProposalMinAggregateInputType = {
 
 export type SentProposalMaxAggregateInputType = {
   id?: true
+  source?: true
+  jobCategory?: true
   refNumber?: true
   profileId?: true
   profileName?: true
@@ -164,6 +174,8 @@ export type SentProposalMaxAggregateInputType = {
 
 export type SentProposalCountAggregateInputType = {
   id?: true
+  source?: true
+  jobCategory?: true
   refNumber?: true
   profileId?: true
   profileName?: true
@@ -277,6 +289,8 @@ export type SentProposalGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 
 export type SentProposalGroupByOutputType = {
   id: string
+  source: $Enums.ProposalSource
+  jobCategory: string | null
   refNumber: number
   profileId: string | null
   profileName: string
@@ -326,6 +340,8 @@ export type SentProposalWhereInput = {
   OR?: Prisma.SentProposalWhereInput[]
   NOT?: Prisma.SentProposalWhereInput | Prisma.SentProposalWhereInput[]
   id?: Prisma.StringFilter<"SentProposal"> | string
+  source?: Prisma.EnumProposalSourceFilter<"SentProposal"> | $Enums.ProposalSource
+  jobCategory?: Prisma.StringNullableFilter<"SentProposal"> | string | null
   refNumber?: Prisma.IntFilter<"SentProposal"> | number
   profileId?: Prisma.StringNullableFilter<"SentProposal"> | string | null
   profileName?: Prisma.StringFilter<"SentProposal"> | string
@@ -350,10 +366,13 @@ export type SentProposalWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SentProposal"> | Date | string
   profile?: Prisma.XOR<Prisma.ProfileDetailsNullableScalarRelationFilter, Prisma.ProfileDetailsWhereInput> | null
   history?: Prisma.ProposalStatusChangeListRelationFilter
+  learningExample?: Prisma.XOR<Prisma.ProposalLearningExampleNullableScalarRelationFilter, Prisma.ProposalLearningExampleWhereInput> | null
 }
 
 export type SentProposalOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  jobCategory?: Prisma.SortOrderInput | Prisma.SortOrder
   refNumber?: Prisma.SortOrder
   profileId?: Prisma.SortOrderInput | Prisma.SortOrder
   profileName?: Prisma.SortOrder
@@ -378,6 +397,7 @@ export type SentProposalOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   profile?: Prisma.ProfileDetailsOrderByWithRelationInput
   history?: Prisma.ProposalStatusChangeOrderByRelationAggregateInput
+  learningExample?: Prisma.ProposalLearningExampleOrderByWithRelationInput
 }
 
 export type SentProposalWhereUniqueInput = Prisma.AtLeast<{
@@ -386,6 +406,8 @@ export type SentProposalWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.SentProposalWhereInput | Prisma.SentProposalWhereInput[]
   OR?: Prisma.SentProposalWhereInput[]
   NOT?: Prisma.SentProposalWhereInput | Prisma.SentProposalWhereInput[]
+  source?: Prisma.EnumProposalSourceFilter<"SentProposal"> | $Enums.ProposalSource
+  jobCategory?: Prisma.StringNullableFilter<"SentProposal"> | string | null
   profileId?: Prisma.StringNullableFilter<"SentProposal"> | string | null
   profileName?: Prisma.StringFilter<"SentProposal"> | string
   jobTitle?: Prisma.StringFilter<"SentProposal"> | string
@@ -409,10 +431,13 @@ export type SentProposalWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"SentProposal"> | Date | string
   profile?: Prisma.XOR<Prisma.ProfileDetailsNullableScalarRelationFilter, Prisma.ProfileDetailsWhereInput> | null
   history?: Prisma.ProposalStatusChangeListRelationFilter
+  learningExample?: Prisma.XOR<Prisma.ProposalLearningExampleNullableScalarRelationFilter, Prisma.ProposalLearningExampleWhereInput> | null
 }, "id" | "refNumber">
 
 export type SentProposalOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  jobCategory?: Prisma.SortOrderInput | Prisma.SortOrder
   refNumber?: Prisma.SortOrder
   profileId?: Prisma.SortOrderInput | Prisma.SortOrder
   profileName?: Prisma.SortOrder
@@ -447,6 +472,8 @@ export type SentProposalScalarWhereWithAggregatesInput = {
   OR?: Prisma.SentProposalScalarWhereWithAggregatesInput[]
   NOT?: Prisma.SentProposalScalarWhereWithAggregatesInput | Prisma.SentProposalScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"SentProposal"> | string
+  source?: Prisma.EnumProposalSourceWithAggregatesFilter<"SentProposal"> | $Enums.ProposalSource
+  jobCategory?: Prisma.StringNullableWithAggregatesFilter<"SentProposal"> | string | null
   refNumber?: Prisma.IntWithAggregatesFilter<"SentProposal"> | number
   profileId?: Prisma.StringNullableWithAggregatesFilter<"SentProposal"> | string | null
   profileName?: Prisma.StringWithAggregatesFilter<"SentProposal"> | string
@@ -473,6 +500,8 @@ export type SentProposalScalarWhereWithAggregatesInput = {
 
 export type SentProposalCreateInput = {
   id?: string
+  source?: $Enums.ProposalSource
+  jobCategory?: string | null
   refNumber?: number
   profileName: string
   jobTitle: string
@@ -496,10 +525,13 @@ export type SentProposalCreateInput = {
   updatedAt?: Date | string
   profile?: Prisma.ProfileDetailsCreateNestedOneWithoutSentProposalsInput
   history?: Prisma.ProposalStatusChangeCreateNestedManyWithoutProposalInput
+  learningExample?: Prisma.ProposalLearningExampleCreateNestedOneWithoutProposalInput
 }
 
 export type SentProposalUncheckedCreateInput = {
   id?: string
+  source?: $Enums.ProposalSource
+  jobCategory?: string | null
   refNumber?: number
   profileId?: string | null
   profileName: string
@@ -523,10 +555,13 @@ export type SentProposalUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   history?: Prisma.ProposalStatusChangeUncheckedCreateNestedManyWithoutProposalInput
+  learningExample?: Prisma.ProposalLearningExampleUncheckedCreateNestedOneWithoutProposalInput
 }
 
 export type SentProposalUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumProposalSourceFieldUpdateOperationsInput | $Enums.ProposalSource
+  jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileName?: Prisma.StringFieldUpdateOperationsInput | string
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -549,10 +584,13 @@ export type SentProposalUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   profile?: Prisma.ProfileDetailsUpdateOneWithoutSentProposalsNestedInput
   history?: Prisma.ProposalStatusChangeUpdateManyWithoutProposalNestedInput
+  learningExample?: Prisma.ProposalLearningExampleUpdateOneWithoutProposalNestedInput
 }
 
 export type SentProposalUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumProposalSourceFieldUpdateOperationsInput | $Enums.ProposalSource
+  jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refNumber?: Prisma.IntFieldUpdateOperationsInput | number
   profileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -576,10 +614,13 @@ export type SentProposalUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   history?: Prisma.ProposalStatusChangeUncheckedUpdateManyWithoutProposalNestedInput
+  learningExample?: Prisma.ProposalLearningExampleUncheckedUpdateOneWithoutProposalNestedInput
 }
 
 export type SentProposalCreateManyInput = {
   id?: string
+  source?: $Enums.ProposalSource
+  jobCategory?: string | null
   refNumber?: number
   profileId?: string | null
   profileName: string
@@ -606,6 +647,8 @@ export type SentProposalCreateManyInput = {
 
 export type SentProposalUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumProposalSourceFieldUpdateOperationsInput | $Enums.ProposalSource
+  jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileName?: Prisma.StringFieldUpdateOperationsInput | string
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -630,6 +673,8 @@ export type SentProposalUpdateManyMutationInput = {
 
 export type SentProposalUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumProposalSourceFieldUpdateOperationsInput | $Enums.ProposalSource
+  jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refNumber?: Prisma.IntFieldUpdateOperationsInput | number
   profileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -666,6 +711,8 @@ export type SentProposalOrderByRelationAggregateInput = {
 
 export type SentProposalCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  jobCategory?: Prisma.SortOrder
   refNumber?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
   profileName?: Prisma.SortOrder
@@ -697,6 +744,8 @@ export type SentProposalAvgOrderByAggregateInput = {
 
 export type SentProposalMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  jobCategory?: Prisma.SortOrder
   refNumber?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
   profileName?: Prisma.SortOrder
@@ -719,6 +768,8 @@ export type SentProposalMaxOrderByAggregateInput = {
 
 export type SentProposalMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  jobCategory?: Prisma.SortOrder
   refNumber?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
   profileName?: Prisma.SortOrder
@@ -791,6 +842,10 @@ export type SentProposalUncheckedUpdateManyWithoutProfileNestedInput = {
   deleteMany?: Prisma.SentProposalScalarWhereInput | Prisma.SentProposalScalarWhereInput[]
 }
 
+export type EnumProposalSourceFieldUpdateOperationsInput = {
+  set?: $Enums.ProposalSource
+}
+
 export type NullableIntFieldUpdateOperationsInput = {
   set?: number | null
   increment?: number
@@ -815,6 +870,20 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type SentProposalCreateNestedOneWithoutLearningExampleInput = {
+  create?: Prisma.XOR<Prisma.SentProposalCreateWithoutLearningExampleInput, Prisma.SentProposalUncheckedCreateWithoutLearningExampleInput>
+  connectOrCreate?: Prisma.SentProposalCreateOrConnectWithoutLearningExampleInput
+  connect?: Prisma.SentProposalWhereUniqueInput
+}
+
+export type SentProposalUpdateOneRequiredWithoutLearningExampleNestedInput = {
+  create?: Prisma.XOR<Prisma.SentProposalCreateWithoutLearningExampleInput, Prisma.SentProposalUncheckedCreateWithoutLearningExampleInput>
+  connectOrCreate?: Prisma.SentProposalCreateOrConnectWithoutLearningExampleInput
+  upsert?: Prisma.SentProposalUpsertWithoutLearningExampleInput
+  connect?: Prisma.SentProposalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SentProposalUpdateToOneWithWhereWithoutLearningExampleInput, Prisma.SentProposalUpdateWithoutLearningExampleInput>, Prisma.SentProposalUncheckedUpdateWithoutLearningExampleInput>
+}
+
 export type SentProposalCreateNestedOneWithoutHistoryInput = {
   create?: Prisma.XOR<Prisma.SentProposalCreateWithoutHistoryInput, Prisma.SentProposalUncheckedCreateWithoutHistoryInput>
   connectOrCreate?: Prisma.SentProposalCreateOrConnectWithoutHistoryInput
@@ -831,6 +900,8 @@ export type SentProposalUpdateOneRequiredWithoutHistoryNestedInput = {
 
 export type SentProposalCreateWithoutProfileInput = {
   id?: string
+  source?: $Enums.ProposalSource
+  jobCategory?: string | null
   refNumber?: number
   profileName: string
   jobTitle: string
@@ -853,10 +924,13 @@ export type SentProposalCreateWithoutProfileInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   history?: Prisma.ProposalStatusChangeCreateNestedManyWithoutProposalInput
+  learningExample?: Prisma.ProposalLearningExampleCreateNestedOneWithoutProposalInput
 }
 
 export type SentProposalUncheckedCreateWithoutProfileInput = {
   id?: string
+  source?: $Enums.ProposalSource
+  jobCategory?: string | null
   refNumber?: number
   profileName: string
   jobTitle: string
@@ -879,6 +953,7 @@ export type SentProposalUncheckedCreateWithoutProfileInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   history?: Prisma.ProposalStatusChangeUncheckedCreateNestedManyWithoutProposalInput
+  learningExample?: Prisma.ProposalLearningExampleUncheckedCreateNestedOneWithoutProposalInput
 }
 
 export type SentProposalCreateOrConnectWithoutProfileInput = {
@@ -912,6 +987,8 @@ export type SentProposalScalarWhereInput = {
   OR?: Prisma.SentProposalScalarWhereInput[]
   NOT?: Prisma.SentProposalScalarWhereInput | Prisma.SentProposalScalarWhereInput[]
   id?: Prisma.StringFilter<"SentProposal"> | string
+  source?: Prisma.EnumProposalSourceFilter<"SentProposal"> | $Enums.ProposalSource
+  jobCategory?: Prisma.StringNullableFilter<"SentProposal"> | string | null
   refNumber?: Prisma.IntFilter<"SentProposal"> | number
   profileId?: Prisma.StringNullableFilter<"SentProposal"> | string | null
   profileName?: Prisma.StringFilter<"SentProposal"> | string
@@ -936,8 +1013,10 @@ export type SentProposalScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SentProposal"> | Date | string
 }
 
-export type SentProposalCreateWithoutHistoryInput = {
+export type SentProposalCreateWithoutLearningExampleInput = {
   id?: string
+  source?: $Enums.ProposalSource
+  jobCategory?: string | null
   refNumber?: number
   profileName: string
   jobTitle: string
@@ -960,10 +1039,13 @@ export type SentProposalCreateWithoutHistoryInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   profile?: Prisma.ProfileDetailsCreateNestedOneWithoutSentProposalsInput
+  history?: Prisma.ProposalStatusChangeCreateNestedManyWithoutProposalInput
 }
 
-export type SentProposalUncheckedCreateWithoutHistoryInput = {
+export type SentProposalUncheckedCreateWithoutLearningExampleInput = {
   id?: string
+  source?: $Enums.ProposalSource
+  jobCategory?: string | null
   refNumber?: number
   profileId?: string | null
   profileName: string
@@ -986,26 +1068,29 @@ export type SentProposalUncheckedCreateWithoutHistoryInput = {
   statusChangedAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  history?: Prisma.ProposalStatusChangeUncheckedCreateNestedManyWithoutProposalInput
 }
 
-export type SentProposalCreateOrConnectWithoutHistoryInput = {
+export type SentProposalCreateOrConnectWithoutLearningExampleInput = {
   where: Prisma.SentProposalWhereUniqueInput
-  create: Prisma.XOR<Prisma.SentProposalCreateWithoutHistoryInput, Prisma.SentProposalUncheckedCreateWithoutHistoryInput>
+  create: Prisma.XOR<Prisma.SentProposalCreateWithoutLearningExampleInput, Prisma.SentProposalUncheckedCreateWithoutLearningExampleInput>
 }
 
-export type SentProposalUpsertWithoutHistoryInput = {
-  update: Prisma.XOR<Prisma.SentProposalUpdateWithoutHistoryInput, Prisma.SentProposalUncheckedUpdateWithoutHistoryInput>
-  create: Prisma.XOR<Prisma.SentProposalCreateWithoutHistoryInput, Prisma.SentProposalUncheckedCreateWithoutHistoryInput>
+export type SentProposalUpsertWithoutLearningExampleInput = {
+  update: Prisma.XOR<Prisma.SentProposalUpdateWithoutLearningExampleInput, Prisma.SentProposalUncheckedUpdateWithoutLearningExampleInput>
+  create: Prisma.XOR<Prisma.SentProposalCreateWithoutLearningExampleInput, Prisma.SentProposalUncheckedCreateWithoutLearningExampleInput>
   where?: Prisma.SentProposalWhereInput
 }
 
-export type SentProposalUpdateToOneWithWhereWithoutHistoryInput = {
+export type SentProposalUpdateToOneWithWhereWithoutLearningExampleInput = {
   where?: Prisma.SentProposalWhereInput
-  data: Prisma.XOR<Prisma.SentProposalUpdateWithoutHistoryInput, Prisma.SentProposalUncheckedUpdateWithoutHistoryInput>
+  data: Prisma.XOR<Prisma.SentProposalUpdateWithoutLearningExampleInput, Prisma.SentProposalUncheckedUpdateWithoutLearningExampleInput>
 }
 
-export type SentProposalUpdateWithoutHistoryInput = {
+export type SentProposalUpdateWithoutLearningExampleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumProposalSourceFieldUpdateOperationsInput | $Enums.ProposalSource
+  jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileName?: Prisma.StringFieldUpdateOperationsInput | string
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1027,10 +1112,13 @@ export type SentProposalUpdateWithoutHistoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   profile?: Prisma.ProfileDetailsUpdateOneWithoutSentProposalsNestedInput
+  history?: Prisma.ProposalStatusChangeUpdateManyWithoutProposalNestedInput
 }
 
-export type SentProposalUncheckedUpdateWithoutHistoryInput = {
+export type SentProposalUncheckedUpdateWithoutLearningExampleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumProposalSourceFieldUpdateOperationsInput | $Enums.ProposalSource
+  jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refNumber?: Prisma.IntFieldUpdateOperationsInput | number
   profileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1053,10 +1141,144 @@ export type SentProposalUncheckedUpdateWithoutHistoryInput = {
   statusChangedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  history?: Prisma.ProposalStatusChangeUncheckedUpdateManyWithoutProposalNestedInput
+}
+
+export type SentProposalCreateWithoutHistoryInput = {
+  id?: string
+  source?: $Enums.ProposalSource
+  jobCategory?: string | null
+  refNumber?: number
+  profileName: string
+  jobTitle: string
+  jobUrl?: string | null
+  jobText: string
+  jobUrlKey?: string | null
+  jobTextHash: string
+  analysis: string
+  matchScore?: number | null
+  verdict?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  proposalType: $Enums.ProposalType
+  coverLetter: string
+  milestonePlan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  jobQuestions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  screeningAnswers?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  sentBy: string
+  sentAt?: Date | string
+  status?: $Enums.ProposalStatus
+  statusChangedAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  profile?: Prisma.ProfileDetailsCreateNestedOneWithoutSentProposalsInput
+  learningExample?: Prisma.ProposalLearningExampleCreateNestedOneWithoutProposalInput
+}
+
+export type SentProposalUncheckedCreateWithoutHistoryInput = {
+  id?: string
+  source?: $Enums.ProposalSource
+  jobCategory?: string | null
+  refNumber?: number
+  profileId?: string | null
+  profileName: string
+  jobTitle: string
+  jobUrl?: string | null
+  jobText: string
+  jobUrlKey?: string | null
+  jobTextHash: string
+  analysis: string
+  matchScore?: number | null
+  verdict?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  proposalType: $Enums.ProposalType
+  coverLetter: string
+  milestonePlan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  jobQuestions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  screeningAnswers?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  sentBy: string
+  sentAt?: Date | string
+  status?: $Enums.ProposalStatus
+  statusChangedAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  learningExample?: Prisma.ProposalLearningExampleUncheckedCreateNestedOneWithoutProposalInput
+}
+
+export type SentProposalCreateOrConnectWithoutHistoryInput = {
+  where: Prisma.SentProposalWhereUniqueInput
+  create: Prisma.XOR<Prisma.SentProposalCreateWithoutHistoryInput, Prisma.SentProposalUncheckedCreateWithoutHistoryInput>
+}
+
+export type SentProposalUpsertWithoutHistoryInput = {
+  update: Prisma.XOR<Prisma.SentProposalUpdateWithoutHistoryInput, Prisma.SentProposalUncheckedUpdateWithoutHistoryInput>
+  create: Prisma.XOR<Prisma.SentProposalCreateWithoutHistoryInput, Prisma.SentProposalUncheckedCreateWithoutHistoryInput>
+  where?: Prisma.SentProposalWhereInput
+}
+
+export type SentProposalUpdateToOneWithWhereWithoutHistoryInput = {
+  where?: Prisma.SentProposalWhereInput
+  data: Prisma.XOR<Prisma.SentProposalUpdateWithoutHistoryInput, Prisma.SentProposalUncheckedUpdateWithoutHistoryInput>
+}
+
+export type SentProposalUpdateWithoutHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumProposalSourceFieldUpdateOperationsInput | $Enums.ProposalSource
+  jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profileName?: Prisma.StringFieldUpdateOperationsInput | string
+  jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobText?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrlKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobTextHash?: Prisma.StringFieldUpdateOperationsInput | string
+  analysis?: Prisma.StringFieldUpdateOperationsInput | string
+  matchScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verdict?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  proposalType?: Prisma.EnumProposalTypeFieldUpdateOperationsInput | $Enums.ProposalType
+  coverLetter?: Prisma.StringFieldUpdateOperationsInput | string
+  milestonePlan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  jobQuestions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  screeningAnswers?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  sentBy?: Prisma.StringFieldUpdateOperationsInput | string
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
+  statusChangedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profile?: Prisma.ProfileDetailsUpdateOneWithoutSentProposalsNestedInput
+  learningExample?: Prisma.ProposalLearningExampleUpdateOneWithoutProposalNestedInput
+}
+
+export type SentProposalUncheckedUpdateWithoutHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumProposalSourceFieldUpdateOperationsInput | $Enums.ProposalSource
+  jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  refNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  profileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profileName?: Prisma.StringFieldUpdateOperationsInput | string
+  jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobText?: Prisma.StringFieldUpdateOperationsInput | string
+  jobUrlKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobTextHash?: Prisma.StringFieldUpdateOperationsInput | string
+  analysis?: Prisma.StringFieldUpdateOperationsInput | string
+  matchScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verdict?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  proposalType?: Prisma.EnumProposalTypeFieldUpdateOperationsInput | $Enums.ProposalType
+  coverLetter?: Prisma.StringFieldUpdateOperationsInput | string
+  milestonePlan?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  jobQuestions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  screeningAnswers?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  sentBy?: Prisma.StringFieldUpdateOperationsInput | string
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumProposalStatusFieldUpdateOperationsInput | $Enums.ProposalStatus
+  statusChangedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  learningExample?: Prisma.ProposalLearningExampleUncheckedUpdateOneWithoutProposalNestedInput
 }
 
 export type SentProposalCreateManyProfileInput = {
   id?: string
+  source?: $Enums.ProposalSource
+  jobCategory?: string | null
   refNumber?: number
   profileName: string
   jobTitle: string
@@ -1082,6 +1304,8 @@ export type SentProposalCreateManyProfileInput = {
 
 export type SentProposalUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumProposalSourceFieldUpdateOperationsInput | $Enums.ProposalSource
+  jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   profileName?: Prisma.StringFieldUpdateOperationsInput | string
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
   jobUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1103,10 +1327,13 @@ export type SentProposalUpdateWithoutProfileInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   history?: Prisma.ProposalStatusChangeUpdateManyWithoutProposalNestedInput
+  learningExample?: Prisma.ProposalLearningExampleUpdateOneWithoutProposalNestedInput
 }
 
 export type SentProposalUncheckedUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumProposalSourceFieldUpdateOperationsInput | $Enums.ProposalSource
+  jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refNumber?: Prisma.IntFieldUpdateOperationsInput | number
   profileName?: Prisma.StringFieldUpdateOperationsInput | string
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1129,10 +1356,13 @@ export type SentProposalUncheckedUpdateWithoutProfileInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   history?: Prisma.ProposalStatusChangeUncheckedUpdateManyWithoutProposalNestedInput
+  learningExample?: Prisma.ProposalLearningExampleUncheckedUpdateOneWithoutProposalNestedInput
 }
 
 export type SentProposalUncheckedUpdateManyWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumProposalSourceFieldUpdateOperationsInput | $Enums.ProposalSource
+  jobCategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refNumber?: Prisma.IntFieldUpdateOperationsInput | number
   profileName?: Prisma.StringFieldUpdateOperationsInput | string
   jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1189,6 +1419,8 @@ export type SentProposalCountOutputTypeCountHistoryArgs<ExtArgs extends runtime.
 
 export type SentProposalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  source?: boolean
+  jobCategory?: boolean
   refNumber?: boolean
   profileId?: boolean
   profileName?: boolean
@@ -1213,11 +1445,14 @@ export type SentProposalSelect<ExtArgs extends runtime.Types.Extensions.Internal
   updatedAt?: boolean
   profile?: boolean | Prisma.SentProposal$profileArgs<ExtArgs>
   history?: boolean | Prisma.SentProposal$historyArgs<ExtArgs>
+  learningExample?: boolean | Prisma.SentProposal$learningExampleArgs<ExtArgs>
   _count?: boolean | Prisma.SentProposalCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sentProposal"]>
 
 export type SentProposalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  source?: boolean
+  jobCategory?: boolean
   refNumber?: boolean
   profileId?: boolean
   profileName?: boolean
@@ -1245,6 +1480,8 @@ export type SentProposalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
 
 export type SentProposalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  source?: boolean
+  jobCategory?: boolean
   refNumber?: boolean
   profileId?: boolean
   profileName?: boolean
@@ -1272,6 +1509,8 @@ export type SentProposalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
 
 export type SentProposalSelectScalar = {
   id?: boolean
+  source?: boolean
+  jobCategory?: boolean
   refNumber?: boolean
   profileId?: boolean
   profileName?: boolean
@@ -1296,10 +1535,11 @@ export type SentProposalSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SentProposalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "refNumber" | "profileId" | "profileName" | "jobTitle" | "jobUrl" | "jobText" | "jobUrlKey" | "jobTextHash" | "analysis" | "matchScore" | "verdict" | "proposalType" | "coverLetter" | "milestonePlan" | "jobQuestions" | "screeningAnswers" | "sentBy" | "sentAt" | "status" | "statusChangedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sentProposal"]>
+export type SentProposalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "source" | "jobCategory" | "refNumber" | "profileId" | "profileName" | "jobTitle" | "jobUrl" | "jobText" | "jobUrlKey" | "jobTextHash" | "analysis" | "matchScore" | "verdict" | "proposalType" | "coverLetter" | "milestonePlan" | "jobQuestions" | "screeningAnswers" | "sentBy" | "sentAt" | "status" | "statusChangedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sentProposal"]>
 export type SentProposalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.SentProposal$profileArgs<ExtArgs>
   history?: boolean | Prisma.SentProposal$historyArgs<ExtArgs>
+  learningExample?: boolean | Prisma.SentProposal$learningExampleArgs<ExtArgs>
   _count?: boolean | Prisma.SentProposalCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SentProposalIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1314,9 +1554,12 @@ export type $SentProposalPayload<ExtArgs extends runtime.Types.Extensions.Intern
   objects: {
     profile: Prisma.$ProfileDetailsPayload<ExtArgs> | null
     history: Prisma.$ProposalStatusChangePayload<ExtArgs>[]
+    learningExample: Prisma.$ProposalLearningExamplePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    source: $Enums.ProposalSource
+    jobCategory: string | null
     refNumber: number
     profileId: string | null
     profileName: string
@@ -1735,6 +1978,7 @@ export interface Prisma__SentProposalClient<T, Null = never, ExtArgs extends run
   readonly [Symbol.toStringTag]: "PrismaPromise"
   profile<T extends Prisma.SentProposal$profileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SentProposal$profileArgs<ExtArgs>>): Prisma.Prisma__ProfileDetailsClient<runtime.Types.Result.GetResult<Prisma.$ProfileDetailsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   history<T extends Prisma.SentProposal$historyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SentProposal$historyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProposalStatusChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  learningExample<T extends Prisma.SentProposal$learningExampleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SentProposal$learningExampleArgs<ExtArgs>>): Prisma.Prisma__ProposalLearningExampleClient<runtime.Types.Result.GetResult<Prisma.$ProposalLearningExamplePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1765,6 +2009,8 @@ export interface Prisma__SentProposalClient<T, Null = never, ExtArgs extends run
  */
 export interface SentProposalFieldRefs {
   readonly id: Prisma.FieldRef<"SentProposal", 'String'>
+  readonly source: Prisma.FieldRef<"SentProposal", 'ProposalSource'>
+  readonly jobCategory: Prisma.FieldRef<"SentProposal", 'String'>
   readonly refNumber: Prisma.FieldRef<"SentProposal", 'Int'>
   readonly profileId: Prisma.FieldRef<"SentProposal", 'String'>
   readonly profileName: Prisma.FieldRef<"SentProposal", 'String'>
@@ -2228,6 +2474,25 @@ export type SentProposal$historyArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ProposalStatusChangeScalarFieldEnum | Prisma.ProposalStatusChangeScalarFieldEnum[]
+}
+
+/**
+ * SentProposal.learningExample
+ */
+export type SentProposal$learningExampleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProposalLearningExample
+   */
+  select?: Prisma.ProposalLearningExampleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProposalLearningExample
+   */
+  omit?: Prisma.ProposalLearningExampleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProposalLearningExampleInclude<ExtArgs> | null
+  where?: Prisma.ProposalLearningExampleWhereInput
 }
 
 /**

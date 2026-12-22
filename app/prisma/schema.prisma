@@ -17,17 +17,20 @@ model User {
 }
 
 model ProfileDetails {
-  id            String         @id @default(uuid())
-  name          String         @unique
-  title         String
-  description   String
-  hourlyRate    Float
-  githubUrl     String?
-  portfolioUrl  String?
-  portfolios    Portfolio[]
-  sentProposals SentProposal[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  id               String                    @id @default(uuid())
+  name             String                    @unique
+  title            String
+  description      String
+  hourlyRate       Float
+  githubUrl        String?
+  portfolioUrl     String?
+  portfolios       Portfolio[]
+  sentProposals    SentProposal[]
+  tempJobs         TempJob[]
+  analysisReports  AnalysisReport[]
+  learningExamples ProposalLearningExample[]
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
 }
 
 model Portfolio {
@@ -61,14 +64,23 @@ enum ProposalType {
   MILESTONE
 }
 
+// AUTO: created from an analysis in this app. CUSTOM: entered by hand from history.
+enum ProposalSource {
+  AUTO
+  CUSTOM
+}
+
 model SentProposal {
-  id               String                 @id @default(uuid())
+  id               String                   @id @default(uuid())
+  source           ProposalSource           @default(AUTO)
+  // Broad category of the job (e.g. "Web development"), derived or entered.
+  jobCategory      String?
   // Human-friendly sequential reference, shown as BID-0001
-  refNumber        Int                    @unique @default(autoincrement())
+  refNumber        Int                      @unique @default(autoincrement())
   // Profile link is kept loose so deleting a profile never deletes CRM history;
   // profileName is a snapshot of the name used at send time.
   profileId        String?
-  profile          ProfileDetails?        @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  profile          ProfileDetails?          @relation(fields: [profileId], references: [id], onDelete: SetNull)
   profileName      String
   jobTitle         String
   jobUrl           String?
@@ -87,18 +99,104 @@ model SentProposal {
   jobQuestions     Json?
   screeningAnswers Json?
   sentBy           String
-  sentAt           DateTime               @default(now())
-  status           ProposalStatus         @default(SENT)
-  statusChangedAt  DateTime               @default(now())
+  sentAt           DateTime                 @default(now())
+  status           ProposalStatus           @default(SENT)
+  statusChangedAt  DateTime                 @default(now())
   history          ProposalStatusChange[]
-  createdAt        DateTime               @default(now())
-  updatedAt        DateTime               @updatedAt
+  learningExample  ProposalLearningExample?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
 
   @@index([status])
   @@index([profileName])
   @@index([sentAt])
   @@index([jobUrlKey])
   @@index([jobTextHash])
+}
+
+// ---------------------------------------------------------------------------
+// Temporary job workspace: a job analysed in the last 24 hours, kept so the
+// proposal can be finished. NOT a CRM record: nothing in the dashboard or the
+// /api/proposals listing reads this table. Rows are deleted when the proposal
+// is filed as sent, or when they expire.
+// ---------------------------------------------------------------------------
+
+model TempJob {
+  id           String         @id @default(uuid())
+  // Anonymous per-browser id from an httpOnly cookie. Every read and delete is
+  // scoped to it, so one browser never sees another's temporary jobs.
+  userId       String
+  profileId    String
+  profile      ProfileDetails @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileName  String
+  jobTitle     String
+  jobUrl       String?
+  jobUrlKey    String?
+  jobText      String
+  jobTextHash  String
+  // The analysis result (score, verdict, letter, questions) as returned to the client.
+  relevantInfo Json
+  createdAt    DateTime       @default(now())
+  expiresAt    DateTime
+
+  // One temporary record per user, profile and job text; re-analysing upserts it.
+  @@unique([userId, profileId, jobTextHash])
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Analysis cache: one stored report per (job, profile version, prompt version).
+// The same combination always returns this exact report and score, so the AI
+// is not called again. Only successful, validated analyses are stored.
+// ---------------------------------------------------------------------------
+
+model AnalysisReport {
+  id             String         @id @default(uuid())
+  // sha256 of the normalized job text (not the URL, which varies by format).
+  jobHash        String
+  profileId      String
+  profile        ProfileDetails @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  // sha256 of the profile content used for scoring (skills, experience, portfolio…).
+  profileVersion String
+  promptVersion  String
+  score          Int
+  // The complete AnalysisResult as returned to the client.
+  report         Json
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@unique([jobHash, profileId, profileVersion, promptVersion])
+  @@index([profileId])
+}
+
+// ---------------------------------------------------------------------------
+// AI learning: a proposal that reached a positive outcome (VIEWED, REPLIED,
+// INTERVIEW, HIRED). One example per proposal, and one per (profile, job):
+// the highest outcome reached wins. Only this profile's examples are retrieved
+// for that profile's future proposals.
+// ---------------------------------------------------------------------------
+
+model ProposalLearningExample {
+  id             String         @id @default(uuid())
+  proposalId     String         @unique
+  proposal       SentProposal   @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  profileId      String
+  profile        ProfileDetails @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  jobTitle       String
+  jobText        String
+  jobTextHash    String
+  jobCategory    String?
+  coverLetter    String
+  proposalFormat ProposalType
+  // Highest outcome reached, and its learning weight (see learningService).
+  status         ProposalStatus
+  weight         Int
+  learnedAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@unique([profileId, jobTextHash])
+  @@index([profileId, weight])
 }
 
 model ProposalStatusChange {

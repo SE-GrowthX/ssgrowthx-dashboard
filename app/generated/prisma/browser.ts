@@ -38,6 +38,21 @@ export type Portfolio = Prisma.PortfolioModel
  */
 export type SentProposal = Prisma.SentProposalModel
 /**
+ * Model TempJob
+ * 
+ */
+export type TempJob = Prisma.TempJobModel
+/**
+ * Model AnalysisReport
+ * 
+ */
+export type AnalysisReport = Prisma.AnalysisReportModel
+/**
+ * Model ProposalLearningExample
+ * 
+ */
+export type ProposalLearningExample = Prisma.ProposalLearningExampleModel
+/**
  * Model ProposalStatusChange
  * 
  */

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { PageBar } from "@/app/components/AppShell";
 import { ErrorNote, formatDate, formatRef, StatusBadge } from "@/app/components/proposalParts";
 import { IconSearch } from "@/app/components/icons";
+import CustomProposalDialog from "@/app/components/CustomProposalDialog";
 import {
   PROPOSAL_STATUSES,
   STATUS_META,
@@ -44,6 +45,8 @@ export default function SentBidsPage() {
   const [to, setTo] = useState("");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState(""); // debounced search
+  const [adding, setAdding] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0); // bumped after a record is added
 
   // Result of the last finished request, tagged with the query it was for, so
   // "loading" is simply "the current query hasn't come back yet".
@@ -90,7 +93,7 @@ export default function SentBidsPage() {
         setResult((prev) => ({ ...prev, key: queryKey, error: e.message || "Could not load sent bids." }));
       });
     return () => controller.abort();
-  }, [queryKey]);
+  }, [queryKey, refreshKey]);
 
   const { rows, counts, error } = result;
   const loading = result.key !== queryKey;
@@ -100,11 +103,13 @@ export default function SentBidsPage() {
   return (
     <>
       <PageBar title="Sent bids">
-        <span className="font-mono text-sm tabular text-ink-3">{total} filed</span>
+        <button type="button" onClick={() => setAdding(true)} className="btn-primary">
+          Add Custom Proposal
+        </button>
       </PageBar>
 
       <div className="mx-auto flex max-w-[1320px] flex-col gap-5 px-4 py-6 sm:px-8">
-        <div role="tablist" aria-label="Filter by status" className="flex gap-1 overflow-x-auto border-b border-rule">
+        <div role="tablist" aria-label="Filter by status" className="flex gap-1 border-b border-rule">
           {(["", ...PROPOSAL_STATUSES] as const).map((s) => {
             const on = status === s;
             const count = s ? counts?.[s] ?? 0 : total;
@@ -247,6 +252,16 @@ export default function SentBidsPage() {
           )}
         </div>
       </div>
+
+      {adding && (
+        <CustomProposalDialog
+          onClose={() => setAdding(false)}
+          onSaved={() => {
+            setAdding(false);
+            setRefreshKey((k) => k + 1);
+          }}
+        />
+      )}
     </>
   );
 }

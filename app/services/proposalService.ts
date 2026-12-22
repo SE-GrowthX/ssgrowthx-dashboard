@@ -12,6 +12,8 @@ import {
   normalizeJobQuestions,
   normalizeScreeningAnswers,
 } from "@/app/lib/proposalOutput";
+import { jobCategoryOf } from "@/app/lib/learning";
+import { syncLearningExampleSafely } from "@/app/services/learningService";
 
 /** Bad input from the caller; the route maps this to HTTP 400. */
 export class CrmValidationError extends Error {}
@@ -151,6 +153,7 @@ export async function createSentProposal(input: CreateSentProposalInput, force =
       jobText,
       jobUrlKey: urlKey,
       jobTextHash: jobTextHash(jobText),
+      jobCategory: jobCategoryOf(jobTitle, jobText),
       analysis,
       matchScore,
       verdict: normalizeVerdict(input.verdict),
@@ -274,7 +277,7 @@ export async function updateProposalStatus(
   const noteText = typeof input.note === "string" ? input.note.trim() : "";
   if (noteText.length > 1000) throw new CrmValidationError("Note is too long (max 1000 characters)");
 
-  return prisma.$transaction(async (tx) => {
+  const updated = await prisma.$transaction(async (tx) => {
     const current = await tx.sentProposal.findUnique({ where: { id }, select: { status: true } });
     if (!current) return null;
     if (current.status === status) {
@@ -297,4 +300,15 @@ export async function updateProposalStatus(
       include: { history: { orderBy: { changedAt: "desc" } } },
     });
   });
+
+  // Learning runs after the commit so a unique-constraint race cannot roll back
+  // the status change. A failure here is logged, not surfaced to the user.
+  if (updated) {
+    try {
+      await syncLearningExampleSafely(updated);
+    } catch (error) {
+      console.error("Learning example sync failed:", error);
+    }
+  }
+  return updated;
 }

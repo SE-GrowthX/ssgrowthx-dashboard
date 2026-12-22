@@ -6,6 +6,7 @@ import {
   listSentProposals,
 } from "@/app/services/proposalService";
 import { OutputValidationError } from "@/app/lib/proposalOutput";
+import { discardTempJobsForSubmittedJob, isOwnerId, OWNER_COOKIE } from "@/app/services/tempJobService";
 
 function errorResponse(error: unknown, label: string) {
   if (error instanceof CrmValidationError || error instanceof OutputValidationError) {
@@ -51,6 +52,17 @@ export async function POST(req: NextRequest) {
         { error: "This job was already marked as sent", duplicates },
         { status: 409 },
       );
+    }
+
+    // The bid is filed permanently in the CRM; the caller's temporary copy of this
+    // job is no longer needed. Failure here must not fail the saved bid.
+    const owner = req.cookies.get(OWNER_COOKIE)?.value;
+    if (isOwnerId(owner)) {
+      try {
+        await discardTempJobsForSubmittedJob(owner, String(body.jobText));
+      } catch (error) {
+        console.error("Temporary job cleanup after submit failed:", error);
+      }
     }
     return NextResponse.json(record, { status: 201 });
   } catch (error) {

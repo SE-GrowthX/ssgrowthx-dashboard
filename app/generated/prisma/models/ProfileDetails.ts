@@ -250,6 +250,9 @@ export type ProfileDetailsWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"ProfileDetails"> | Date | string
   portfolios?: Prisma.PortfolioListRelationFilter
   sentProposals?: Prisma.SentProposalListRelationFilter
+  tempJobs?: Prisma.TempJobListRelationFilter
+  analysisReports?: Prisma.AnalysisReportListRelationFilter
+  learningExamples?: Prisma.ProposalLearningExampleListRelationFilter
 }
 
 export type ProfileDetailsOrderByWithRelationInput = {
@@ -264,6 +267,9 @@ export type ProfileDetailsOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   portfolios?: Prisma.PortfolioOrderByRelationAggregateInput
   sentProposals?: Prisma.SentProposalOrderByRelationAggregateInput
+  tempJobs?: Prisma.TempJobOrderByRelationAggregateInput
+  analysisReports?: Prisma.AnalysisReportOrderByRelationAggregateInput
+  learningExamples?: Prisma.ProposalLearningExampleOrderByRelationAggregateInput
 }
 
 export type ProfileDetailsWhereUniqueInput = Prisma.AtLeast<{
@@ -281,6 +287,9 @@ export type ProfileDetailsWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"ProfileDetails"> | Date | string
   portfolios?: Prisma.PortfolioListRelationFilter
   sentProposals?: Prisma.SentProposalListRelationFilter
+  tempJobs?: Prisma.TempJobListRelationFilter
+  analysisReports?: Prisma.AnalysisReportListRelationFilter
+  learningExamples?: Prisma.ProposalLearningExampleListRelationFilter
 }, "id" | "name">
 
 export type ProfileDetailsOrderByWithAggregationInput = {
@@ -327,6 +336,9 @@ export type ProfileDetailsCreateInput = {
   updatedAt?: Date | string
   portfolios?: Prisma.PortfolioCreateNestedManyWithoutProfileInput
   sentProposals?: Prisma.SentProposalCreateNestedManyWithoutProfileInput
+  tempJobs?: Prisma.TempJobCreateNestedManyWithoutProfileInput
+  analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutProfileInput
+  learningExamples?: Prisma.ProposalLearningExampleCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileDetailsUncheckedCreateInput = {
@@ -341,6 +353,9 @@ export type ProfileDetailsUncheckedCreateInput = {
   updatedAt?: Date | string
   portfolios?: Prisma.PortfolioUncheckedCreateNestedManyWithoutProfileInput
   sentProposals?: Prisma.SentProposalUncheckedCreateNestedManyWithoutProfileInput
+  tempJobs?: Prisma.TempJobUncheckedCreateNestedManyWithoutProfileInput
+  analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutProfileInput
+  learningExamples?: Prisma.ProposalLearningExampleUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileDetailsUpdateInput = {
@@ -355,6 +370,9 @@ export type ProfileDetailsUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portfolios?: Prisma.PortfolioUpdateManyWithoutProfileNestedInput
   sentProposals?: Prisma.SentProposalUpdateManyWithoutProfileNestedInput
+  tempJobs?: Prisma.TempJobUpdateManyWithoutProfileNestedInput
+  analysisReports?: Prisma.AnalysisReportUpdateManyWithoutProfileNestedInput
+  learningExamples?: Prisma.ProposalLearningExampleUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileDetailsUncheckedUpdateInput = {
@@ -369,6 +387,9 @@ export type ProfileDetailsUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portfolios?: Prisma.PortfolioUncheckedUpdateManyWithoutProfileNestedInput
   sentProposals?: Prisma.SentProposalUncheckedUpdateManyWithoutProfileNestedInput
+  tempJobs?: Prisma.TempJobUncheckedUpdateManyWithoutProfileNestedInput
+  analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutProfileNestedInput
+  learningExamples?: Prisma.ProposalLearningExampleUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileDetailsCreateManyInput = {
@@ -503,6 +524,48 @@ export type ProfileDetailsUpdateOneWithoutSentProposalsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileDetailsUpdateToOneWithWhereWithoutSentProposalsInput, Prisma.ProfileDetailsUpdateWithoutSentProposalsInput>, Prisma.ProfileDetailsUncheckedUpdateWithoutSentProposalsInput>
 }
 
+export type ProfileDetailsCreateNestedOneWithoutTempJobsInput = {
+  create?: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutTempJobsInput, Prisma.ProfileDetailsUncheckedCreateWithoutTempJobsInput>
+  connectOrCreate?: Prisma.ProfileDetailsCreateOrConnectWithoutTempJobsInput
+  connect?: Prisma.ProfileDetailsWhereUniqueInput
+}
+
+export type ProfileDetailsUpdateOneRequiredWithoutTempJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutTempJobsInput, Prisma.ProfileDetailsUncheckedCreateWithoutTempJobsInput>
+  connectOrCreate?: Prisma.ProfileDetailsCreateOrConnectWithoutTempJobsInput
+  upsert?: Prisma.ProfileDetailsUpsertWithoutTempJobsInput
+  connect?: Prisma.ProfileDetailsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileDetailsUpdateToOneWithWhereWithoutTempJobsInput, Prisma.ProfileDetailsUpdateWithoutTempJobsInput>, Prisma.ProfileDetailsUncheckedUpdateWithoutTempJobsInput>
+}
+
+export type ProfileDetailsCreateNestedOneWithoutAnalysisReportsInput = {
+  create?: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutAnalysisReportsInput, Prisma.ProfileDetailsUncheckedCreateWithoutAnalysisReportsInput>
+  connectOrCreate?: Prisma.ProfileDetailsCreateOrConnectWithoutAnalysisReportsInput
+  connect?: Prisma.ProfileDetailsWhereUniqueInput
+}
+
+export type ProfileDetailsUpdateOneRequiredWithoutAnalysisReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutAnalysisReportsInput, Prisma.ProfileDetailsUncheckedCreateWithoutAnalysisReportsInput>
+  connectOrCreate?: Prisma.ProfileDetailsCreateOrConnectWithoutAnalysisReportsInput
+  upsert?: Prisma.ProfileDetailsUpsertWithoutAnalysisReportsInput
+  connect?: Prisma.ProfileDetailsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileDetailsUpdateToOneWithWhereWithoutAnalysisReportsInput, Prisma.ProfileDetailsUpdateWithoutAnalysisReportsInput>, Prisma.ProfileDetailsUncheckedUpdateWithoutAnalysisReportsInput>
+}
+
+export type ProfileDetailsCreateNestedOneWithoutLearningExamplesInput = {
+  create?: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutLearningExamplesInput, Prisma.ProfileDetailsUncheckedCreateWithoutLearningExamplesInput>
+  connectOrCreate?: Prisma.ProfileDetailsCreateOrConnectWithoutLearningExamplesInput
+  connect?: Prisma.ProfileDetailsWhereUniqueInput
+}
+
+export type ProfileDetailsUpdateOneRequiredWithoutLearningExamplesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutLearningExamplesInput, Prisma.ProfileDetailsUncheckedCreateWithoutLearningExamplesInput>
+  connectOrCreate?: Prisma.ProfileDetailsCreateOrConnectWithoutLearningExamplesInput
+  upsert?: Prisma.ProfileDetailsUpsertWithoutLearningExamplesInput
+  connect?: Prisma.ProfileDetailsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileDetailsUpdateToOneWithWhereWithoutLearningExamplesInput, Prisma.ProfileDetailsUpdateWithoutLearningExamplesInput>, Prisma.ProfileDetailsUncheckedUpdateWithoutLearningExamplesInput>
+}
+
 export type ProfileDetailsCreateWithoutPortfoliosInput = {
   id?: string
   name: string
@@ -514,6 +577,9 @@ export type ProfileDetailsCreateWithoutPortfoliosInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   sentProposals?: Prisma.SentProposalCreateNestedManyWithoutProfileInput
+  tempJobs?: Prisma.TempJobCreateNestedManyWithoutProfileInput
+  analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutProfileInput
+  learningExamples?: Prisma.ProposalLearningExampleCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileDetailsUncheckedCreateWithoutPortfoliosInput = {
@@ -527,6 +593,9 @@ export type ProfileDetailsUncheckedCreateWithoutPortfoliosInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   sentProposals?: Prisma.SentProposalUncheckedCreateNestedManyWithoutProfileInput
+  tempJobs?: Prisma.TempJobUncheckedCreateNestedManyWithoutProfileInput
+  analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutProfileInput
+  learningExamples?: Prisma.ProposalLearningExampleUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileDetailsCreateOrConnectWithoutPortfoliosInput = {
@@ -556,6 +625,9 @@ export type ProfileDetailsUpdateWithoutPortfoliosInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentProposals?: Prisma.SentProposalUpdateManyWithoutProfileNestedInput
+  tempJobs?: Prisma.TempJobUpdateManyWithoutProfileNestedInput
+  analysisReports?: Prisma.AnalysisReportUpdateManyWithoutProfileNestedInput
+  learningExamples?: Prisma.ProposalLearningExampleUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileDetailsUncheckedUpdateWithoutPortfoliosInput = {
@@ -569,6 +641,9 @@ export type ProfileDetailsUncheckedUpdateWithoutPortfoliosInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sentProposals?: Prisma.SentProposalUncheckedUpdateManyWithoutProfileNestedInput
+  tempJobs?: Prisma.TempJobUncheckedUpdateManyWithoutProfileNestedInput
+  analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutProfileNestedInput
+  learningExamples?: Prisma.ProposalLearningExampleUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileDetailsCreateWithoutSentProposalsInput = {
@@ -582,6 +657,9 @@ export type ProfileDetailsCreateWithoutSentProposalsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   portfolios?: Prisma.PortfolioCreateNestedManyWithoutProfileInput
+  tempJobs?: Prisma.TempJobCreateNestedManyWithoutProfileInput
+  analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutProfileInput
+  learningExamples?: Prisma.ProposalLearningExampleCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileDetailsUncheckedCreateWithoutSentProposalsInput = {
@@ -595,6 +673,9 @@ export type ProfileDetailsUncheckedCreateWithoutSentProposalsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   portfolios?: Prisma.PortfolioUncheckedCreateNestedManyWithoutProfileInput
+  tempJobs?: Prisma.TempJobUncheckedCreateNestedManyWithoutProfileInput
+  analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutProfileInput
+  learningExamples?: Prisma.ProposalLearningExampleUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileDetailsCreateOrConnectWithoutSentProposalsInput = {
@@ -624,6 +705,9 @@ export type ProfileDetailsUpdateWithoutSentProposalsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portfolios?: Prisma.PortfolioUpdateManyWithoutProfileNestedInput
+  tempJobs?: Prisma.TempJobUpdateManyWithoutProfileNestedInput
+  analysisReports?: Prisma.AnalysisReportUpdateManyWithoutProfileNestedInput
+  learningExamples?: Prisma.ProposalLearningExampleUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileDetailsUncheckedUpdateWithoutSentProposalsInput = {
@@ -637,6 +721,249 @@ export type ProfileDetailsUncheckedUpdateWithoutSentProposalsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   portfolios?: Prisma.PortfolioUncheckedUpdateManyWithoutProfileNestedInput
+  tempJobs?: Prisma.TempJobUncheckedUpdateManyWithoutProfileNestedInput
+  analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutProfileNestedInput
+  learningExamples?: Prisma.ProposalLearningExampleUncheckedUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileDetailsCreateWithoutTempJobsInput = {
+  id?: string
+  name: string
+  title: string
+  description: string
+  hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  portfolios?: Prisma.PortfolioCreateNestedManyWithoutProfileInput
+  sentProposals?: Prisma.SentProposalCreateNestedManyWithoutProfileInput
+  analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutProfileInput
+  learningExamples?: Prisma.ProposalLearningExampleCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileDetailsUncheckedCreateWithoutTempJobsInput = {
+  id?: string
+  name: string
+  title: string
+  description: string
+  hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  portfolios?: Prisma.PortfolioUncheckedCreateNestedManyWithoutProfileInput
+  sentProposals?: Prisma.SentProposalUncheckedCreateNestedManyWithoutProfileInput
+  analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutProfileInput
+  learningExamples?: Prisma.ProposalLearningExampleUncheckedCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileDetailsCreateOrConnectWithoutTempJobsInput = {
+  where: Prisma.ProfileDetailsWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutTempJobsInput, Prisma.ProfileDetailsUncheckedCreateWithoutTempJobsInput>
+}
+
+export type ProfileDetailsUpsertWithoutTempJobsInput = {
+  update: Prisma.XOR<Prisma.ProfileDetailsUpdateWithoutTempJobsInput, Prisma.ProfileDetailsUncheckedUpdateWithoutTempJobsInput>
+  create: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutTempJobsInput, Prisma.ProfileDetailsUncheckedCreateWithoutTempJobsInput>
+  where?: Prisma.ProfileDetailsWhereInput
+}
+
+export type ProfileDetailsUpdateToOneWithWhereWithoutTempJobsInput = {
+  where?: Prisma.ProfileDetailsWhereInput
+  data: Prisma.XOR<Prisma.ProfileDetailsUpdateWithoutTempJobsInput, Prisma.ProfileDetailsUncheckedUpdateWithoutTempJobsInput>
+}
+
+export type ProfileDetailsUpdateWithoutTempJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  portfolios?: Prisma.PortfolioUpdateManyWithoutProfileNestedInput
+  sentProposals?: Prisma.SentProposalUpdateManyWithoutProfileNestedInput
+  analysisReports?: Prisma.AnalysisReportUpdateManyWithoutProfileNestedInput
+  learningExamples?: Prisma.ProposalLearningExampleUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileDetailsUncheckedUpdateWithoutTempJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  portfolios?: Prisma.PortfolioUncheckedUpdateManyWithoutProfileNestedInput
+  sentProposals?: Prisma.SentProposalUncheckedUpdateManyWithoutProfileNestedInput
+  analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutProfileNestedInput
+  learningExamples?: Prisma.ProposalLearningExampleUncheckedUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileDetailsCreateWithoutAnalysisReportsInput = {
+  id?: string
+  name: string
+  title: string
+  description: string
+  hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  portfolios?: Prisma.PortfolioCreateNestedManyWithoutProfileInput
+  sentProposals?: Prisma.SentProposalCreateNestedManyWithoutProfileInput
+  tempJobs?: Prisma.TempJobCreateNestedManyWithoutProfileInput
+  learningExamples?: Prisma.ProposalLearningExampleCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileDetailsUncheckedCreateWithoutAnalysisReportsInput = {
+  id?: string
+  name: string
+  title: string
+  description: string
+  hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  portfolios?: Prisma.PortfolioUncheckedCreateNestedManyWithoutProfileInput
+  sentProposals?: Prisma.SentProposalUncheckedCreateNestedManyWithoutProfileInput
+  tempJobs?: Prisma.TempJobUncheckedCreateNestedManyWithoutProfileInput
+  learningExamples?: Prisma.ProposalLearningExampleUncheckedCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileDetailsCreateOrConnectWithoutAnalysisReportsInput = {
+  where: Prisma.ProfileDetailsWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutAnalysisReportsInput, Prisma.ProfileDetailsUncheckedCreateWithoutAnalysisReportsInput>
+}
+
+export type ProfileDetailsUpsertWithoutAnalysisReportsInput = {
+  update: Prisma.XOR<Prisma.ProfileDetailsUpdateWithoutAnalysisReportsInput, Prisma.ProfileDetailsUncheckedUpdateWithoutAnalysisReportsInput>
+  create: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutAnalysisReportsInput, Prisma.ProfileDetailsUncheckedCreateWithoutAnalysisReportsInput>
+  where?: Prisma.ProfileDetailsWhereInput
+}
+
+export type ProfileDetailsUpdateToOneWithWhereWithoutAnalysisReportsInput = {
+  where?: Prisma.ProfileDetailsWhereInput
+  data: Prisma.XOR<Prisma.ProfileDetailsUpdateWithoutAnalysisReportsInput, Prisma.ProfileDetailsUncheckedUpdateWithoutAnalysisReportsInput>
+}
+
+export type ProfileDetailsUpdateWithoutAnalysisReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  portfolios?: Prisma.PortfolioUpdateManyWithoutProfileNestedInput
+  sentProposals?: Prisma.SentProposalUpdateManyWithoutProfileNestedInput
+  tempJobs?: Prisma.TempJobUpdateManyWithoutProfileNestedInput
+  learningExamples?: Prisma.ProposalLearningExampleUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileDetailsUncheckedUpdateWithoutAnalysisReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  portfolios?: Prisma.PortfolioUncheckedUpdateManyWithoutProfileNestedInput
+  sentProposals?: Prisma.SentProposalUncheckedUpdateManyWithoutProfileNestedInput
+  tempJobs?: Prisma.TempJobUncheckedUpdateManyWithoutProfileNestedInput
+  learningExamples?: Prisma.ProposalLearningExampleUncheckedUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileDetailsCreateWithoutLearningExamplesInput = {
+  id?: string
+  name: string
+  title: string
+  description: string
+  hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  portfolios?: Prisma.PortfolioCreateNestedManyWithoutProfileInput
+  sentProposals?: Prisma.SentProposalCreateNestedManyWithoutProfileInput
+  tempJobs?: Prisma.TempJobCreateNestedManyWithoutProfileInput
+  analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileDetailsUncheckedCreateWithoutLearningExamplesInput = {
+  id?: string
+  name: string
+  title: string
+  description: string
+  hourlyRate: number
+  githubUrl?: string | null
+  portfolioUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  portfolios?: Prisma.PortfolioUncheckedCreateNestedManyWithoutProfileInput
+  sentProposals?: Prisma.SentProposalUncheckedCreateNestedManyWithoutProfileInput
+  tempJobs?: Prisma.TempJobUncheckedCreateNestedManyWithoutProfileInput
+  analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileDetailsCreateOrConnectWithoutLearningExamplesInput = {
+  where: Prisma.ProfileDetailsWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutLearningExamplesInput, Prisma.ProfileDetailsUncheckedCreateWithoutLearningExamplesInput>
+}
+
+export type ProfileDetailsUpsertWithoutLearningExamplesInput = {
+  update: Prisma.XOR<Prisma.ProfileDetailsUpdateWithoutLearningExamplesInput, Prisma.ProfileDetailsUncheckedUpdateWithoutLearningExamplesInput>
+  create: Prisma.XOR<Prisma.ProfileDetailsCreateWithoutLearningExamplesInput, Prisma.ProfileDetailsUncheckedCreateWithoutLearningExamplesInput>
+  where?: Prisma.ProfileDetailsWhereInput
+}
+
+export type ProfileDetailsUpdateToOneWithWhereWithoutLearningExamplesInput = {
+  where?: Prisma.ProfileDetailsWhereInput
+  data: Prisma.XOR<Prisma.ProfileDetailsUpdateWithoutLearningExamplesInput, Prisma.ProfileDetailsUncheckedUpdateWithoutLearningExamplesInput>
+}
+
+export type ProfileDetailsUpdateWithoutLearningExamplesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  portfolios?: Prisma.PortfolioUpdateManyWithoutProfileNestedInput
+  sentProposals?: Prisma.SentProposalUpdateManyWithoutProfileNestedInput
+  tempJobs?: Prisma.TempJobUpdateManyWithoutProfileNestedInput
+  analysisReports?: Prisma.AnalysisReportUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileDetailsUncheckedUpdateWithoutLearningExamplesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  hourlyRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  githubUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portfolioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  portfolios?: Prisma.PortfolioUncheckedUpdateManyWithoutProfileNestedInput
+  sentProposals?: Prisma.SentProposalUncheckedUpdateManyWithoutProfileNestedInput
+  tempJobs?: Prisma.TempJobUncheckedUpdateManyWithoutProfileNestedInput
+  analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 
@@ -647,11 +974,17 @@ export type ProfileDetailsUncheckedUpdateWithoutSentProposalsInput = {
 export type ProfileDetailsCountOutputType = {
   portfolios: number
   sentProposals: number
+  tempJobs: number
+  analysisReports: number
+  learningExamples: number
 }
 
 export type ProfileDetailsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   portfolios?: boolean | ProfileDetailsCountOutputTypeCountPortfoliosArgs
   sentProposals?: boolean | ProfileDetailsCountOutputTypeCountSentProposalsArgs
+  tempJobs?: boolean | ProfileDetailsCountOutputTypeCountTempJobsArgs
+  analysisReports?: boolean | ProfileDetailsCountOutputTypeCountAnalysisReportsArgs
+  learningExamples?: boolean | ProfileDetailsCountOutputTypeCountLearningExamplesArgs
 }
 
 /**
@@ -678,6 +1011,27 @@ export type ProfileDetailsCountOutputTypeCountSentProposalsArgs<ExtArgs extends 
   where?: Prisma.SentProposalWhereInput
 }
 
+/**
+ * ProfileDetailsCountOutputType without action
+ */
+export type ProfileDetailsCountOutputTypeCountTempJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TempJobWhereInput
+}
+
+/**
+ * ProfileDetailsCountOutputType without action
+ */
+export type ProfileDetailsCountOutputTypeCountAnalysisReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AnalysisReportWhereInput
+}
+
+/**
+ * ProfileDetailsCountOutputType without action
+ */
+export type ProfileDetailsCountOutputTypeCountLearningExamplesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProposalLearningExampleWhereInput
+}
+
 
 export type ProfileDetailsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -691,6 +1045,9 @@ export type ProfileDetailsSelect<ExtArgs extends runtime.Types.Extensions.Intern
   updatedAt?: boolean
   portfolios?: boolean | Prisma.ProfileDetails$portfoliosArgs<ExtArgs>
   sentProposals?: boolean | Prisma.ProfileDetails$sentProposalsArgs<ExtArgs>
+  tempJobs?: boolean | Prisma.ProfileDetails$tempJobsArgs<ExtArgs>
+  analysisReports?: boolean | Prisma.ProfileDetails$analysisReportsArgs<ExtArgs>
+  learningExamples?: boolean | Prisma.ProfileDetails$learningExamplesArgs<ExtArgs>
   _count?: boolean | Prisma.ProfileDetailsCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["profileDetails"]>
 
@@ -734,6 +1091,9 @@ export type ProfileDetailsOmit<ExtArgs extends runtime.Types.Extensions.Internal
 export type ProfileDetailsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   portfolios?: boolean | Prisma.ProfileDetails$portfoliosArgs<ExtArgs>
   sentProposals?: boolean | Prisma.ProfileDetails$sentProposalsArgs<ExtArgs>
+  tempJobs?: boolean | Prisma.ProfileDetails$tempJobsArgs<ExtArgs>
+  analysisReports?: boolean | Prisma.ProfileDetails$analysisReportsArgs<ExtArgs>
+  learningExamples?: boolean | Prisma.ProfileDetails$learningExamplesArgs<ExtArgs>
   _count?: boolean | Prisma.ProfileDetailsCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProfileDetailsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -744,6 +1104,9 @@ export type $ProfileDetailsPayload<ExtArgs extends runtime.Types.Extensions.Inte
   objects: {
     portfolios: Prisma.$PortfolioPayload<ExtArgs>[]
     sentProposals: Prisma.$SentProposalPayload<ExtArgs>[]
+    tempJobs: Prisma.$TempJobPayload<ExtArgs>[]
+    analysisReports: Prisma.$AnalysisReportPayload<ExtArgs>[]
+    learningExamples: Prisma.$ProposalLearningExamplePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1151,6 +1514,9 @@ export interface Prisma__ProfileDetailsClient<T, Null = never, ExtArgs extends r
   readonly [Symbol.toStringTag]: "PrismaPromise"
   portfolios<T extends Prisma.ProfileDetails$portfoliosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDetails$portfoliosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PortfolioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sentProposals<T extends Prisma.ProfileDetails$sentProposalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDetails$sentProposalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SentProposalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tempJobs<T extends Prisma.ProfileDetails$tempJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDetails$tempJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TempJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  analysisReports<T extends Prisma.ProfileDetails$analysisReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDetails$analysisReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  learningExamples<T extends Prisma.ProfileDetails$learningExamplesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDetails$learningExamplesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProposalLearningExamplePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1627,6 +1993,78 @@ export type ProfileDetails$sentProposalsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.SentProposalScalarFieldEnum | Prisma.SentProposalScalarFieldEnum[]
+}
+
+/**
+ * ProfileDetails.tempJobs
+ */
+export type ProfileDetails$tempJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TempJob
+   */
+  select?: Prisma.TempJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TempJob
+   */
+  omit?: Prisma.TempJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TempJobInclude<ExtArgs> | null
+  where?: Prisma.TempJobWhereInput
+  orderBy?: Prisma.TempJobOrderByWithRelationInput | Prisma.TempJobOrderByWithRelationInput[]
+  cursor?: Prisma.TempJobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TempJobScalarFieldEnum | Prisma.TempJobScalarFieldEnum[]
+}
+
+/**
+ * ProfileDetails.analysisReports
+ */
+export type ProfileDetails$analysisReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AnalysisReport
+   */
+  select?: Prisma.AnalysisReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AnalysisReport
+   */
+  omit?: Prisma.AnalysisReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AnalysisReportInclude<ExtArgs> | null
+  where?: Prisma.AnalysisReportWhereInput
+  orderBy?: Prisma.AnalysisReportOrderByWithRelationInput | Prisma.AnalysisReportOrderByWithRelationInput[]
+  cursor?: Prisma.AnalysisReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AnalysisReportScalarFieldEnum | Prisma.AnalysisReportScalarFieldEnum[]
+}
+
+/**
+ * ProfileDetails.learningExamples
+ */
+export type ProfileDetails$learningExamplesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProposalLearningExample
+   */
+  select?: Prisma.ProposalLearningExampleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProposalLearningExample
+   */
+  omit?: Prisma.ProposalLearningExampleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProposalLearningExampleInclude<ExtArgs> | null
+  where?: Prisma.ProposalLearningExampleWhereInput
+  orderBy?: Prisma.ProposalLearningExampleOrderByWithRelationInput | Prisma.ProposalLearningExampleOrderByWithRelationInput[]
+  cursor?: Prisma.ProposalLearningExampleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProposalLearningExampleScalarFieldEnum | Prisma.ProposalLearningExampleScalarFieldEnum[]
 }
 
 /**

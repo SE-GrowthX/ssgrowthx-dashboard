@@ -28,3 +28,11 @@ export const ProposalType = {
 } as const
 
 export type ProposalType = (typeof ProposalType)[keyof typeof ProposalType]
+
+
+export const ProposalSource = {
+  AUTO: 'AUTO',
+  CUSTOM: 'CUSTOM'
+} as const
+
+export type ProposalSource = (typeof ProposalSource)[keyof typeof ProposalSource]
