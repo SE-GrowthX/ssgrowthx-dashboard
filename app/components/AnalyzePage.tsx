@@ -321,11 +321,11 @@ export default function AnalyzePage() {
               placeholder="Paste the whole Upwork post: description, skills, screening questions, client details and history."
               className="field min-h-[720px] resize-y px-4 py-3 text-[15px] leading-relaxed"
             />
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 ">
               <span id="job-hint" className={`font-mono text-xs tabular ${over ? "text-oxide" : "text-ink-3"}`}>
                 {jobText.length.toLocaleString()} / {MAX_JOB_LENGTH.toLocaleString()}
               </span>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 mt-4">
                 <span className="hidden text-xs text-ink-3 sm:inline">Ctrl + Enter</span>
                 <button
                   type="submit"
